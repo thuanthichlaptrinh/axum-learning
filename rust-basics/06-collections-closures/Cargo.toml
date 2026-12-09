@@ -1,0 +1,5 @@
+[package]
+name = "rust-06-collections-closures"
+version = "0.1.0"
+edition.workspace = true
+

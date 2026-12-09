@@ -1,6 +1,14 @@
 [workspace]
 resolver = "3"
 members = [
+    "rust-basics/01-ownership",
+    "rust-basics/02-borrowing",
+    "rust-basics/03-structs-enums",
+    "rust-basics/04-error-handling",
+    "rust-basics/05-traits-generics",
+    "rust-basics/06-collections-closures",
+    "rust-basics/07-smart-pointers-concurrency",
+    "rust-basics/08-async-tokio",
     "lessons/00-hello",
     "lessons/01-routing",
     "lessons/02-extractors",

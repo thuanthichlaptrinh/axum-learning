@@ -1,0 +1,5 @@
+[package]
+name = "rust-04-error-handling"
+version = "0.1.0"
+edition.workspace = true
+
