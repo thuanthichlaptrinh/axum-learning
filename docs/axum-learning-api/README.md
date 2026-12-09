@@ -5,7 +5,7 @@ Bộ request [Bruno](https://www.usebruno.com/) để gọi thử các lesson v�
 ## Mở collection
 
 1. Cài Bruno: `brew install bruno` (hoặc tải ở usebruno.com).
-2. Mở Bruno → **Open Collection** → chọn thư mục `docs/bruno/` này.
+2. Mở Bruno → **Open Collection** → chọn thư mục `docs/axum-learning-api/` này.
 3. Góc trên bên phải, chọn environment **local** (`baseUrl = http://localhost:3000`).
 
 ## Cách dùng
@@ -34,7 +34,7 @@ Folder **Todo API** được viết thành một luồng hoàn chỉnh: `Create 
 ```bash
 npm install -g @usebruno/cli
 
-cd docs/bruno
+cd docs/axum-learning-api
 bru run "Todo API" --env local
 ```
 
