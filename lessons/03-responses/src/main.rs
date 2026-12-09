@@ -79,7 +79,11 @@ async fn created() -> impl IntoResponse {
         name: "An".into(),
     };
     let location = format!("/users/{}", user.id);
-    (StatusCode::CREATED, [(header::LOCATION, location)], Json(user))
+    (
+        StatusCode::CREATED,
+        [(header::LOCATION, location)],
+        Json(user),
+    )
 }
 
 async fn with_headers() -> impl IntoResponse {
@@ -96,7 +100,11 @@ async fn with_headers() -> impl IntoResponse {
 
 async fn maybe_user(Path(id): Path<u32>) -> Response {
     if id > 100 {
-        return (StatusCode::NOT_FOUND, Json(json!({ "error": "không tìm thấy" }))).into_response();
+        return (
+            StatusCode::NOT_FOUND,
+            Json(json!({ "error": "không tìm thấy" })),
+        )
+            .into_response();
     }
     Json(User {
         id,

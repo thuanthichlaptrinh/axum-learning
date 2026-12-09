@@ -12,13 +12,7 @@
 //!   curl localhost:3000/static/hello.txt          → file tĩnh
 //!   curl -i localhost:3000/khong-ton-tai          → fallback 404
 
-use axum::{
-    Router,
-    extract::Path,
-    http::StatusCode,
-    response::IntoResponse,
-    routing::get,
-};
+use axum::{Router, extract::Path, http::StatusCode, response::IntoResponse, routing::get};
 use tower_http::services::ServeDir;
 
 #[tokio::main]

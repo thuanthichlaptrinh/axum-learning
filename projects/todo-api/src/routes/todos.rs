@@ -68,7 +68,11 @@ async fn create(
     state.todos_mut().insert(todo.id, todo.clone());
 
     let location = format!("/todos/{}", todo.id);
-    Ok((StatusCode::CREATED, [(header::LOCATION, location)], Json(todo)))
+    Ok((
+        StatusCode::CREATED,
+        [(header::LOCATION, location)],
+        Json(todo),
+    ))
 }
 
 /// GET /todos/{id}
@@ -107,10 +111,7 @@ async fn update(
 }
 
 /// DELETE /todos/{id}  → 204
-async fn remove(
-    State(state): State<AppState>,
-    AppPath(id): AppPath<u64>,
-) -> AppResult<StatusCode> {
+async fn remove(State(state): State<AppState>, AppPath(id): AppPath<u64>) -> AppResult<StatusCode> {
     state
         .todos_mut()
         .remove(&id)

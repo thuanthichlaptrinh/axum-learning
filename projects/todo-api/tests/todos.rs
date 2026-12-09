@@ -83,7 +83,11 @@ async fn unknown_route_returns_json_404() {
 #[tokio::test]
 async fn create_returns_201_with_location() {
     let app = new_app();
-    let res = send(&app, json_req("POST", "/todos", json!({ "title": "  Học Axum  " }))).await;
+    let res = send(
+        &app,
+        json_req("POST", "/todos", json!({ "title": "  Học Axum  " })),
+    )
+    .await;
 
     assert_eq!(res.status, StatusCode::CREATED);
     assert_eq!(res.headers[header::LOCATION], "/todos/1");
@@ -94,7 +98,11 @@ async fn create_returns_201_with_location() {
 
 #[tokio::test]
 async fn create_with_empty_title_returns_422() {
-    let res = send(&new_app(), json_req("POST", "/todos", json!({ "title": "   " }))).await;
+    let res = send(
+        &new_app(),
+        json_req("POST", "/todos", json!({ "title": "   " })),
+    )
+    .await;
     assert_eq!(res.status, StatusCode::UNPROCESSABLE_ENTITY);
     assert_eq!(res.body["error"]["code"], "VALIDATION_ERROR");
 }
@@ -102,7 +110,11 @@ async fn create_with_empty_title_returns_422() {
 #[tokio::test]
 async fn create_with_too_long_title_returns_422() {
     let title = "a".repeat(201);
-    let res = send(&new_app(), json_req("POST", "/todos", json!({ "title": title }))).await;
+    let res = send(
+        &new_app(),
+        json_req("POST", "/todos", json!({ "title": title })),
+    )
+    .await;
     assert_eq!(res.status, StatusCode::UNPROCESSABLE_ENTITY);
 }
 
@@ -201,7 +213,11 @@ async fn list_filters_by_completed() {
     let app = new_app();
     create_todo(&app, "A").await;
     create_todo(&app, "B").await;
-    send(&app, json_req("PATCH", "/todos/2", json!({ "completed": true }))).await;
+    send(
+        &app,
+        json_req("PATCH", "/todos/2", json!({ "completed": true })),
+    )
+    .await;
 
     let res = send(&app, get("/todos?completed=true")).await;
     assert_eq!(res.body["total"], 1);
@@ -226,19 +242,31 @@ async fn patch_updates_only_given_fields() {
     let app = new_app();
     create_todo(&app, "Cũ").await;
 
-    let res = send(&app, json_req("PATCH", "/todos/1", json!({ "completed": true }))).await;
+    let res = send(
+        &app,
+        json_req("PATCH", "/todos/1", json!({ "completed": true })),
+    )
+    .await;
     assert_eq!(res.status, StatusCode::OK);
     assert_eq!(res.body["title"], "Cũ");
     assert_eq!(res.body["completed"], true);
 
-    let res = send(&app, json_req("PATCH", "/todos/1", json!({ "title": "Mới" }))).await;
+    let res = send(
+        &app,
+        json_req("PATCH", "/todos/1", json!({ "title": "Mới" })),
+    )
+    .await;
     assert_eq!(res.body["title"], "Mới");
     assert_eq!(res.body["completed"], true);
 }
 
 #[tokio::test]
 async fn patch_missing_todo_returns_404() {
-    let res = send(&new_app(), json_req("PATCH", "/todos/9", json!({ "completed": true }))).await;
+    let res = send(
+        &new_app(),
+        json_req("PATCH", "/todos/9", json!({ "completed": true })),
+    )
+    .await;
     assert_eq!(res.status, StatusCode::NOT_FOUND);
 }
 
