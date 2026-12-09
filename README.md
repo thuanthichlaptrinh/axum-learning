@@ -1,0 +1,200 @@
+# Axum Framework
+
+Lộ trình học [Axum](https://github.com/tokio-rs/axum) một cách bài bản, có checklist để theo dõi tiến độ.
+
+> Axum chỉ là một lớp mỏng nằm trên **Tokio + Hyper + Tower**. Muốn lên senior, cần hiểu cả hệ sinh thái này chứ không chỉ API của Axum.
+
+## Mục lục
+
+- [Giai đoạn 0: Nền tảng Rust](#giai-đoạn-0-nền-tảng-rust-2-4-tuần)
+- [Giai đoạn 1: Intern, Axum cơ bản](#giai-đoạn-1-intern-axum-cơ-bản-2-3-tuần)
+- [Giai đoạn 2: Junior, làm được app thật](#giai-đoạn-2-junior-làm-được-app-thật-1-2-tháng)
+- [Giai đoạn 3: Mid-level, hiểu sâu bên trong](#giai-đoạn-3-mid-level-hiểu-sâu-bên-trong-2-3-tháng)
+- [Giai đoạn 4: Senior, production và thiết kế hệ thống](#giai-đoạn-4-senior-production-và-thiết-kế-hệ-thống-liên-tục)
+- [Cấu trúc repo](#cấu-trúc-repo)
+- [Tài liệu tham khảo](#tài-liệu-tham-khảo)
+- [Mẹo học](#mẹo-học)
+
+---
+
+## Giai đoạn 0: Nền tảng Rust (2–4 tuần)
+
+Bắt buộc. Nếu chưa vững phần này, học Axum sẽ rất khổ vì lỗi compile khó đọc.
+
+- [ ] Ownership, borrowing, lifetimes cơ bản
+- [ ] `struct`, `enum`, `match`, `Option` / `Result`, toán tử `?`
+- [ ] Trait, generics, `impl Trait`, trait bound
+- [ ] `Arc`, `Mutex` / `RwLock`, `Send` / `Sync` (Axum dùng rất nhiều)
+- [ ] Closure, iterator
+- [ ] Async Rust: `async` / `await`, `Future`, `tokio::spawn`, `tokio::select!`
+
+**Tài liệu:** The Rust Book, Rust by Example, Tokio tutorial (nên làm hết phần mini-redis).
+
+---
+
+## Giai đoạn 1: Intern, Axum cơ bản (2–3 tuần)
+
+### Kiến thức
+
+- [ ] `Router`, `route`, `get` / `post` / `put` / `delete`, `nest`, `merge`
+- [ ] Handler là gì, vì sao hàm async nào cũng có thể làm handler
+- [ ] Extractor: `Path`, `Query`, `Json`, `Form`, `HeaderMap`, `State`
+- [ ] Thứ tự extractor: cái tiêu thụ body (như `Json`) phải đặt **cuối cùng**
+- [ ] Response: `impl IntoResponse`, `(StatusCode, Json<T>)`, `Html`, `Redirect`
+- [ ] `serde`: `Serialize` / `Deserialize`, `#[serde(rename_all = "...")]`
+- [ ] Chia sẻ state bằng `State<AppState>` kết hợp `Arc`
+- [ ] Axum 0.8+: path dùng cú pháp `/{id}` thay cho `/:id`
+
+### Project 1: Todo API
+
+CRUD lưu trong bộ nhớ (`Arc<RwLock<HashMap<..>>>`).
+
+- [ ] Hoàn thành
+
+---
+
+## Giai đoạn 2: Junior, làm được app thật (1–2 tháng)
+
+### Kiến thức
+
+- [ ] **Database:** `sqlx` với Postgres (migration, query macro kiểm tra lúc compile, `PgPool`, transaction). Có thể thử thêm SeaORM hoặc Diesel để so sánh.
+- [ ] **Xử lý lỗi:** tự định nghĩa `AppError` và implement `IntoResponse`. Dùng `thiserror` cho lỗi thư viện, `anyhow` cho lỗi ứng dụng.
+- [ ] **Validation:** crate `validator`, tự viết extractor `ValidatedJson<T>`
+- [ ] **Config:** `dotenvy`, `config` hoặc `figment`, tách cấu hình theo môi trường
+- [ ] **Logging:** `tracing`, `tracing-subscriber`, `TraceLayer` của `tower-http`
+- [ ] **Middleware có sẵn** trong `tower-http`: CORS, compression, timeout, request-id, giới hạn body
+- [ ] **Auth:** JWT (`jsonwebtoken`), hash password bằng `argon2`, cookie/session (`tower-sessions`)
+- [ ] **Test:** gọi `Router` trực tiếp bằng `tower::ServiceExt::oneshot`, test DB với `#[sqlx::test]`
+
+### Project 2: Blog API
+
+User, đăng ký/đăng nhập bằng JWT, bài viết, comment, phân trang, Postgres, Docker Compose.
+
+- [ ] Hoàn thành
+
+---
+
+## Giai đoạn 3: Mid-level, hiểu sâu bên trong (2–3 tháng)
+
+Chuyển từ "dùng được" sang "hiểu tại sao".
+
+### Kiến thức
+
+- [ ] **Tower:** trait `Service` và `Layer`. Tự viết middleware theo 3 cách:
+  - [ ] `middleware::from_fn`
+  - [ ] `middleware::from_fn_with_state`
+  - [ ] Implement `Service` / `Layer` thủ công
+- [ ] **Tự viết extractor:** `FromRequestParts` và `FromRequest` (ví dụ `CurrentUser` lấy từ JWT)
+- [ ] Phân biệt `Extension` và `State`, biết khi nào dùng cái nào
+- [ ] `#[debug_handler]` để đọc được lỗi compile của handler
+- [ ] **Kiến trúc:** chia tầng handler → service → repository, dependency injection bằng trait (`Arc<dyn UserRepo>`) để mock khi test
+- [ ] **Realtime:** WebSocket, Server-Sent Events
+- [ ] Upload file bằng `Multipart`, streaming body
+- [ ] Graceful shutdown (`with_graceful_shutdown`)
+- [ ] OpenAPI / Swagger bằng `utoipa`
+- [ ] Rate limiting (`tower_governor`), cache với Redis (`fred` hoặc `redis-rs`)
+- [ ] Background job (`tokio::spawn`, channel, hoặc `apalis`)
+
+### Project 3: Realtime Chat
+
+WebSocket có auth, lưu lịch sử chat, Redis pub/sub, tài liệu OpenAPI.
+
+- [ ] Hoàn thành
+
+---
+
+## Giai đoạn 4: Senior, production và thiết kế hệ thống (liên tục)
+
+### Observability
+
+- [ ] OpenTelemetry (trace, metric), Prometheus
+- [ ] Log có cấu trúc, propagate trace-id giữa các service
+
+### Hiệu năng
+
+- [ ] Benchmark: `criterion`, `oha` / `wrk`
+- [ ] Profiling: `flamegraph`, `tokio-console`
+- [ ] Tránh block runtime (`spawn_blocking`), cấu hình connection pool
+
+### Độ tin cậy
+
+- [ ] Timeout, retry, circuit breaker
+- [ ] Backpressure: `ConcurrencyLimit`, `LoadShed`
+
+### Bảo mật
+
+- [ ] OWASP, chống SQL injection, CSRF, giới hạn kích thước request
+- [ ] Quản lý secret, `cargo audit` / `cargo deny`
+
+### Kiến trúc
+
+- [ ] Clean / Hexagonal architecture
+- [ ] Cargo workspace nhiều crate
+- [ ] Microservice với gRPC (`tonic`, cũng chạy trên Tower)
+- [ ] Message queue (Kafka, NATS)
+
+### Deploy
+
+- [ ] Docker multi-stage build (image distroless hoặc musl)
+- [ ] CI/CD bằng GitHub Actions: `clippy`, `fmt`, test, coverage
+- [ ] Kubernetes với health/readiness probe
+
+### Kỹ năng senior
+
+- [ ] Đọc source code của Axum, Tower, Hyper
+- [ ] Review code, mentor người khác
+- [ ] Viết tài liệu thiết kế (ADR)
+
+### Project 4 (capstone): Mini e-commerce
+
+Vài service (auth, order, payment giả lập) giao tiếp qua gRPC hoặc queue, có observability đầy đủ, CI/CD và load test.
+
+- [ ] Hoàn thành
+
+---
+
+## Cấu trúc repo
+
+Mỗi bài là một crate riêng trong cargo workspace, có `README.md` ghi lại những gì đã học.
+
+```
+axum-learning/
+├── Cargo.toml              # workspace
+├── 01-hello-router/
+├── 02-extractors/
+├── 03-state-todo-api/
+├── 04-error-handling/
+├── 05-sqlx-postgres/
+├── 06-auth-jwt/
+├── 07-middleware-tower/
+├── 08-custom-extractor/
+├── 09-testing/
+├── 10-websocket-chat/
+├── 11-observability/
+└── projects/
+    ├── blog-api/
+    ├── realtime-chat/
+    └── mini-ecommerce/
+```
+
+---
+
+## Tài liệu tham khảo
+
+| Tài liệu | Ghi chú |
+| --- | --- |
+| [Axum examples](https://github.com/tokio-rs/axum/tree/main/examples) | Nguồn tốt nhất, có ví dụ cho gần như mọi tính năng |
+| [docs.rs/axum](https://docs.rs/axum) | Đọc kỹ các mục `extract`, `middleware`, `error_handling` |
+| [Tokio tutorial](https://tokio.rs/tokio/tutorial) | Nền tảng async |
+| [Tower: Inventing the Service trait](https://tokio.rs/blog/2021-05-14-inventing-the-service-trait) | Hiểu bản chất middleware |
+| *Zero To Production in Rust* (Luca Palmieri) | Dùng actix-web nhưng tư duy production rất đáng học, có thể viết lại bằng Axum |
+| The Rust Book, Rust by Example | Nền tảng Rust |
+
+---
+
+## Mẹo học
+
+1. **Code tay, đừng copy.** Lỗi compile chính là thầy dạy giỏi nhất.
+2. Mỗi tuần làm xong một bài và viết README tóm tắt.
+3. Gặp lỗi trait bound khó hiểu thì thêm `#[debug_handler]` vào handler.
+4. Sau giai đoạn 2, tập đọc source code của các extractor có sẵn.
