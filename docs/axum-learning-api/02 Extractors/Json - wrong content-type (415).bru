@@ -1,0 +1,25 @@
+meta {
+  name: Json - wrong content-type (415)
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/users
+  body: text
+  auth: none
+}
+
+body:text {
+  {"name": "An", "email": "an@example.com"}
+}
+
+tests {
+  test("status 415", function () {
+    expect(res.getStatus()).to.equal(415);
+  });
+}
+
+docs {
+  Body gửi dạng text/plain, Json extractor yêu cầu application/json nên trả 415.
+}

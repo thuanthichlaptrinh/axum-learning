@@ -1,0 +1,21 @@
+meta {
+  name: Json
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/json
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("ok is true", function () {
+    expect(res.getBody().ok).to.equal(true);
+  });
+}

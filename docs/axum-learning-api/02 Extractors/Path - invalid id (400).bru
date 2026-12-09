@@ -1,0 +1,21 @@
+meta {
+  name: Path - invalid id (400)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/users/abc
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+}
+
+docs {
+  Path<u64> không parse được "abc" nên trả 400.
+}

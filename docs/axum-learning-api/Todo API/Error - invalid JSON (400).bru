@@ -1,0 +1,29 @@
+meta {
+  name: Error - invalid JSON (400)
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/todos
+  body: text
+  auth: none
+}
+
+headers {
+  content-type: application/json
+}
+
+body:text {
+  { không phải json
+}
+
+tests {
+  test("status 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("error code INVALID_REQUEST", function () {
+    expect(res.getBody().error.code).to.equal("INVALID_REQUEST");
+  });
+}

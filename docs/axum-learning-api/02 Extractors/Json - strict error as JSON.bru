@@ -1,0 +1,29 @@
+meta {
+  name: Json - strict error as JSON
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/strict/users
+  body: json
+  auth: none
+}
+
+body:json {
+  {}
+}
+
+tests {
+  test("status 422", function () {
+    expect(res.getStatus()).to.equal(422);
+  });
+
+  test("error is JSON", function () {
+    expect(res.getBody()).to.have.property("error");
+  });
+}
+
+docs {
+  Handler nhận Result<Json<T>, JsonRejection> và tự trả lỗi dạng JSON.
+}
