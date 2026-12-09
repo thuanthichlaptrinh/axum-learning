@@ -155,27 +155,35 @@ Vài service (auth, order, payment giả lập) giao tiếp qua gRPC hoặc queu
 
 ## Cấu trúc repo
 
-Mỗi bài là một crate riêng trong cargo workspace, có `README.md` ghi lại những gì đã học.
+Cả repo là một cargo workspace: mỗi bài học và mỗi project là một crate riêng, dùng chung phiên bản dependency khai báo ở `Cargo.toml` gốc.
 
 ```
 axum-learning/
-├── Cargo.toml              # workspace
-├── 01-hello-router/
-├── 02-extractors/
-├── 03-state-todo-api/
-├── 04-error-handling/
-├── 05-sqlx-postgres/
-├── 06-auth-jwt/
-├── 07-middleware-tower/
-├── 08-custom-extractor/
-├── 09-testing/
-├── 10-websocket-chat/
-├── 11-observability/
+├── Cargo.toml              # workspace + [workspace.dependencies]
+├── docs/axum-docs/         # tài liệu Axum tiếng Việt
+├── lessons/                # bài tập nhỏ theo từng bài docs
+│   ├── 00-hello/
+│   ├── 01-routing/
+│   ├── 02-extractors/
+│   ├── 03-responses/
+│   └── 04-state/
 └── projects/
-    ├── blog-api/
-    ├── realtime-chat/
-    └── mini-ecommerce/
+    ├── todo-api/           # Project 1 (giai đoạn 1)
+    ├── blog-api/           # Project 2 (sắp làm)
+    ├── realtime-chat/      # Project 3
+    └── mini-ecommerce/     # Project 4
 ```
+
+### Chạy
+
+```bash
+cargo run -p lesson-01-routing      # chạy một bài
+cargo run -p todo-api               # chạy project
+cargo test -p todo-api              # test một crate
+cargo test --workspace              # test tất cả
+```
+
+Thêm crate mới thì nhớ khai báo đường dẫn của nó trong `members` ở `Cargo.toml` gốc.
 
 ---
 
