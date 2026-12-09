@@ -1,0 +1,27 @@
+meta {
+  name: Error - empty title (422)
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/todos
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "title": "   "
+  }
+}
+
+tests {
+  test("status 422", function () {
+    expect(res.getStatus()).to.equal(422);
+  });
+
+  test("error code VALIDATION_ERROR", function () {
+    expect(res.getBody().error.code).to.equal("VALIDATION_ERROR");
+  });
+}

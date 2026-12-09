@@ -1,0 +1,27 @@
+meta {
+  name: Update todo
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/todos/{{todoId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "completed": true
+  }
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("completed is true", function () {
+    expect(res.getBody().completed).to.equal(true);
+  });
+}

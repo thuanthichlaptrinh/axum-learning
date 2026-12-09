@@ -1,0 +1,17 @@
+meta {
+  name: Delete todo
+  type: http
+  seq: 7
+}
+
+delete {
+  url: {{baseUrl}}/todos/{{todoId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

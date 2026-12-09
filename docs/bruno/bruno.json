@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "axum-learning",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

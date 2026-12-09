@@ -160,7 +160,9 @@ Cả repo là một cargo workspace: mỗi bài học và mỗi project là mộ
 ```
 axum-learning/
 ├── Cargo.toml              # workspace + [workspace.dependencies]
-├── docs/axum-docs/         # tài liệu Axum tiếng Việt
+├── docs/
+│   ├── axum-docs/          # tài liệu Axum tiếng Việt
+│   └── bruno/              # Bruno collection để gọi thử API
 ├── lessons/                # bài tập nhỏ theo từng bài docs
 │   ├── 00-hello/
 │   ├── 01-routing/
@@ -182,6 +184,8 @@ cargo run -p todo-api               # chạy project
 cargo test -p todo-api              # test một crate
 cargo test --workspace              # test tất cả
 ```
+
+Gọi thử API bằng Bruno: mở thư mục `docs/bruno/` trong Bruno, chọn environment `local`. Xem [docs/bruno/README.md](docs/bruno/README.md).
 
 Thêm crate mới thì nhớ khai báo đường dẫn của nó trong `members` ở `Cargo.toml` gốc.
 

@@ -1,0 +1,25 @@
+meta {
+  name: List completed
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/todos?completed=true
+  body: none
+  auth: none
+}
+
+params:query {
+  completed: true
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("all completed", function () {
+    res.getBody().items.forEach((t) => expect(t.completed).to.equal(true));
+  });
+}

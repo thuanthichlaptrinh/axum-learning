@@ -1,0 +1,21 @@
+meta {
+  name: ApiResponse fail
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/api/fail
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("not success", function () {
+    expect(res.getBody().success).to.equal(false);
+  });
+}

@@ -1,0 +1,43 @@
+meta {
+  name: Create todo
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/todos
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "title": "  Học Axum  "
+  }
+}
+
+script:post-response {
+  bru.setVar("todoId", res.getBody().id);
+}
+
+tests {
+  test("status 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("title is trimmed", function () {
+    expect(res.getBody().title).to.equal("Học Axum");
+  });
+
+  test("completed is false", function () {
+    expect(res.getBody().completed).to.equal(false);
+  });
+
+  test("location header", function () {
+    expect(res.getHeader("location")).to.equal("/todos/" + res.getBody().id);
+  });
+}
+
+docs {
+  Lưu id vừa tạo vào biến todoId để các request sau dùng.
+}

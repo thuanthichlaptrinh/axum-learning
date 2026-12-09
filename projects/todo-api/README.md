@@ -32,6 +32,8 @@ curl "localhost:3000/todos?completed=true"
 curl -i -X DELETE localhost:3000/todos/1
 ```
 
+Hoặc dùng folder **Todo API** trong [Bruno collection](../../docs/bruno/README.md): chạy cả folder để kiểm tra toàn bộ luồng tạo, sửa, xoá và các case lỗi.
+
 ### Format lỗi
 
 Mọi lỗi, kể cả lỗi parse JSON, path hay query, đều trả cùng một format:

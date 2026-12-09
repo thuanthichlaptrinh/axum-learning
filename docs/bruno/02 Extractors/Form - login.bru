@@ -1,0 +1,22 @@
+meta {
+  name: Form - login
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/login
+  body: formUrlEncoded
+  auth: none
+}
+
+body:form-urlencoded {
+  username: an
+  password: 123
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

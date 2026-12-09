@@ -1,0 +1,21 @@
+meta {
+  name: Error - wrong content-type (415)
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/todos
+  body: text
+  auth: none
+}
+
+body:text {
+  {"title": "x"}
+}
+
+tests {
+  test("status 415", function () {
+    expect(res.getStatus()).to.equal(415);
+  });
+}

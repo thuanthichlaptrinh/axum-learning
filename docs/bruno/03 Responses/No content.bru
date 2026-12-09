@@ -1,0 +1,17 @@
+meta {
+  name: No content
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/no-content
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

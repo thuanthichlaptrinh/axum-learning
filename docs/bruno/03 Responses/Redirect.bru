@@ -1,0 +1,15 @@
+meta {
+  name: Redirect
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/redirect
+  body: none
+  auth: none
+}
+
+docs {
+  Trả 303 kèm header Location: /text. Bruno có thể tự đi theo redirect nên kết quả cuối là nội dung của /text.
+}
