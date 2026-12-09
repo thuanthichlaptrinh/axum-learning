@@ -28,7 +28,9 @@ Bắt buộc. Nếu chưa vững phần này, học Axum sẽ rất khổ vì l�
 - [ ] Closure, iterator
 - [ ] Async Rust: `async` / `await`, `Future`, `tokio::spawn`, `tokio::select!`
 
-**Tài liệu:** The Rust Book, Rust by Example, Tokio tutorial (nên làm hết phần mini-redis).
+**Học ở đâu trong repo:** lý thuyết tại [docs/rust-docs](docs/rust-docs/README.md), bài tập tại [rust-basics](rust-basics/README.md).
+
+**Tài liệu ngoài:** The Rust Book, Rust by Example, Tokio tutorial (nên làm hết phần mini-redis).
 
 ---
 
@@ -161,9 +163,11 @@ Cả repo là một cargo workspace: mỗi bài học và mỗi project là mộ
 axum-learning/
 ├── Cargo.toml              # workspace + [workspace.dependencies]
 ├── docs/
+│   ├── rust-docs/          # lý thuyết Rust cơ bản (giai đoạn 0)
 │   ├── axum-docs/          # tài liệu Axum tiếng Việt
-│   └── bruno/              # Bruno collection để gọi thử API
-├── lessons/                # bài tập nhỏ theo từng bài docs
+│   └── axum-learning-api/  # Bruno collection để gọi thử API
+├── rust-basics/            # bài tập Rust cơ bản: ownership, borrowing... async
+├── lessons/                # bài tập nhỏ theo từng bài docs Axum
 │   ├── 00-hello/
 │   ├── 01-routing/
 │   ├── 02-extractors/
@@ -179,13 +183,15 @@ axum-learning/
 ### Chạy
 
 ```bash
-cargo run -p lesson-01-routing      # chạy một bài
+cargo run -p rust-01-ownership      # demo Rust cơ bản
+cargo test -p rust-01-ownership     # kiểm tra bài tập Rust cơ bản
+cargo run -p lesson-01-routing      # chạy một bài Axum
 cargo run -p todo-api               # chạy project
 cargo test -p todo-api              # test một crate
 cargo test --workspace              # test tất cả
 ```
 
-Gọi thử API bằng Bruno: mở thư mục `docs/bruno/` trong Bruno, chọn environment `local`. Xem [docs/bruno/README.md](docs/bruno/README.md).
+Gọi thử API bằng Bruno: mở thư mục `docs/axum-learning-api/` trong Bruno, chọn environment `local`. Xem [docs/axum-learning-api/README.md](docs/axum-learning-api/README.md).
 
 Thêm crate mới thì nhớ khai báo đường dẫn của nó trong `members` ở `Cargo.toml` gốc.
 
