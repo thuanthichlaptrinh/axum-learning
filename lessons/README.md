@@ -15,6 +15,6 @@ Tất cả đều chạy ở cổng 3000, nên mỗi lúc chỉ chạy một bà
 ## Cách học một bài
 
 1. Đọc bài docs.
-2. Đọc `main.rs`, chạy thử từng lệnh `curl` ở đầu file (hoặc dùng folder tương ứng trong [Bruno collection](../docs/bruno/README.md)), đoán kết quả trước khi chạy.
+2. Đọc `main.rs`, chạy thử từng lệnh `curl` ở đầu file (hoặc dùng folder tương ứng trong [Bruno collection](../docs/axum-learning-api/README.md)), đoán kết quả trước khi chạy.
 3. Làm bài tập ở cuối file.
 4. Thử cố tình làm sai (đổi thứ tự extractor, bỏ `Clone`...) để làm quen với lỗi compile.
