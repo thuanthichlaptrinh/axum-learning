@@ -1,0 +1,31 @@
+meta {
+  name: Create comment
+  type: http
+  seq: 18
+}
+
+post {
+  url: {{baseUrl}}/posts/{{slug}}/comments
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{binhToken}}
+}
+
+body:json {
+  {
+    "body": "Bài hay quá!"
+  }
+}
+
+script:post-response {
+  bru.setVar("commentId", res.getBody().id);
+}
+
+tests {
+  test("status 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

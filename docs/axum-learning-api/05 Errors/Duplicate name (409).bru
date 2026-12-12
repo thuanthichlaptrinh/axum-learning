@@ -1,0 +1,27 @@
+meta {
+  name: Duplicate name (409)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/users
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "An"
+  }
+}
+
+tests {
+  test("status 409", function () {
+    expect(res.getStatus()).to.equal(409);
+  });
+
+  test("error code CONFLICT", function () {
+    expect(res.getBody().error.code).to.equal("CONFLICT");
+  });
+}

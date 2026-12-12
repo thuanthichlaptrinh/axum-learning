@@ -72,6 +72,8 @@ CRUD lưu trong bộ nhớ (`Arc<RwLock<HashMap<..>>>`).
 
 User, đăng ký/đăng nhập bằng JWT, bài viết, comment, phân trang, Postgres, Docker Compose.
 
+**Học ở đâu trong repo:** docs Axum bài 05 đến 10, [lessons](lessons/README.md) 05 đến 10, rồi [projects/blog-api](projects/blog-api/README.md) (chia thành 8 milestone).
+
 - [ ] Hoàn thành
 
 ---
@@ -162,6 +164,9 @@ Cả repo là một cargo workspace: mỗi bài học và mỗi project là mộ
 ```
 axum-learning/
 ├── Cargo.toml              # workspace + [workspace.dependencies]
+├── docker-compose.yml      # Postgres (cổng 5433) cho lesson 08 và blog-api
+├── .env.example            # mẫu cấu hình, copy thành .env
+├── .github/workflows/      # CI: fmt, clippy, test
 ├── docs/
 │   ├── rust-docs/          # lý thuyết Rust cơ bản (giai đoạn 0)
 │   ├── axum-docs/          # tài liệu Axum tiếng Việt
@@ -172,11 +177,17 @@ axum-learning/
 │   ├── 01-routing/
 │   ├── 02-extractors/
 │   ├── 03-responses/
-│   └── 04-state/
+│   ├── 04-state/
+│   ├── 05-errors/
+│   ├── 06-middleware/
+│   ├── 07-custom-extractor/
+│   ├── 08-database/        # cần Postgres
+│   ├── 09-auth/
+│   └── 10-testing/
 └── projects/
     ├── todo-api/           # Project 1 (giai đoạn 1)
-    ├── blog-api/           # Project 2 (sắp làm)
-    ├── realtime-chat/      # Project 3
+    ├── blog-api/           # Project 2 (giai đoạn 2, cần Postgres)
+    ├── realtime-chat/      # Project 3 (sắp làm)
     └── mini-ecommerce/     # Project 4
 ```
 
@@ -188,7 +199,17 @@ cargo test -p rust-01-ownership     # kiểm tra bài tập Rust cơ bản
 cargo run -p lesson-01-routing      # chạy một bài Axum
 cargo run -p todo-api               # chạy project
 cargo test -p todo-api              # test một crate
-cargo test --workspace              # test tất cả
+cargo test --workspace              # test tất cả (cần Postgres và .env vì có blog-api)
+cargo test --workspace --exclude blog-api   # test tất cả, không cần Postgres
+```
+
+Lesson 08 và blog-api cần Postgres (bật Docker Desktop trước):
+
+```bash
+docker compose up -d --wait                             # bật
+cp .env.example .env                                    # chỉ làm một lần
+echo "JWT_SECRET=$(openssl rand -hex 32)" >> .env       # chỉ làm một lần
+docker compose down                                     # tắt, vẫn giữ dữ liệu
 ```
 
 Gọi thử API bằng Bruno: mở thư mục `docs/axum-learning-api/` trong Bruno, chọn environment `local`. Xem [docs/axum-learning-api/README.md](docs/axum-learning-api/README.md).

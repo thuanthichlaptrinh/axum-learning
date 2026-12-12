@@ -1,0 +1,29 @@
+meta {
+  name: Register Bình
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{binhEmail}}",
+    "name": "Bình",
+    "password": "matkhau123"
+  }
+}
+
+script:pre-request {
+  bru.setVar("binhEmail", "binhEmail" + Date.now() + "@example.com");
+}
+
+tests {
+  test("status 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

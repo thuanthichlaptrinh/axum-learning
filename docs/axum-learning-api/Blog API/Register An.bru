@@ -1,0 +1,37 @@
+meta {
+  name: Register An
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{anEmail}}",
+    "name": "An",
+    "password": "matkhau123"
+  }
+}
+
+script:pre-request {
+  bru.setVar("anEmail", "anEmail" + Date.now() + "@example.com");
+}
+
+tests {
+  test("status 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("no password hash", function () {
+    expect(res.getBody()).to.not.have.property("password_hash");
+  });
+}
+
+docs {
+  Sinh email mới mỗi lần chạy, nên chạy lại cả folder nhiều lần vẫn được.
+}

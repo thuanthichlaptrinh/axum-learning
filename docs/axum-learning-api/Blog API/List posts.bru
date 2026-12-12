@@ -1,0 +1,26 @@
+meta {
+  name: List posts
+  type: http
+  seq: 14
+}
+
+get {
+  url: {{baseUrl}}/posts?page=1&limit=5
+  body: none
+  auth: none
+}
+
+params:query {
+  page: 1
+  limit: 5
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("has total", function () {
+    expect(res.getBody().total).to.be.at.least(1);
+  });
+}

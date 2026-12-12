@@ -1,0 +1,21 @@
+meta {
+  name: List comments
+  type: http
+  seq: 19
+}
+
+get {
+  url: {{baseUrl}}/posts/{{slug}}/comments
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("one comment", function () {
+    expect(res.getBody().total).to.equal(1);
+  });
+}

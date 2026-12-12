@@ -1,0 +1,17 @@
+meta {
+  name: Get post
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{baseUrl}}/posts/{{slug}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

@@ -1,0 +1,36 @@
+meta {
+  name: Login
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{email}}",
+    "password": "matkhau123"
+  }
+}
+
+script:post-response {
+  bru.setVar("token", res.getBody().access_token);
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("token", function () {
+    expect(res.getBody().access_token).to.be.a("string");
+  });
+}
+
+docs {
+  Lưu token vào biến token cho request Me.
+}

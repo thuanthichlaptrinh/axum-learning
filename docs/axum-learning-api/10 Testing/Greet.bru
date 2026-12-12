@@ -1,0 +1,17 @@
+meta {
+  name: Greet
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/greet/An
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

@@ -1,0 +1,26 @@
+meta {
+  name: Items - page 2
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/items?page=2&limit=3
+  body: none
+  auth: none
+}
+
+params:query {
+  page: 2
+  limit: 3
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("first item", function () {
+    expect(res.getBody().items[0]).to.equal("Item 4");
+  });
+}

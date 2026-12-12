@@ -1,0 +1,21 @@
+meta {
+  name: Error - me without token (401)
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/me
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 401", function () {
+    expect(res.getStatus()).to.equal(401);
+  });
+
+  test("error code UNAUTHORIZED", function () {
+    expect(res.getBody().error.code).to.equal("UNAUTHORIZED");
+  });
+}

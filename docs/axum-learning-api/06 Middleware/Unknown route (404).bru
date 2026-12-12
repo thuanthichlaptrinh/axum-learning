@@ -1,0 +1,21 @@
+meta {
+  name: Unknown route (404)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/khong-co
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+}
+
+docs {
+  404 chứ không phải 401, nhờ dùng route_layer thay vì layer.
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Delete comment
+  type: http
+  seq: 20
+}
+
+delete {
+  url: {{baseUrl}}/comments/{{commentId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{binhToken}}
+}
+
+tests {
+  test("status 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

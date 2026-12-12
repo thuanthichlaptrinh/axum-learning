@@ -1,5 +1,7 @@
 # 10. Testing
 
+> **Code chạy được của bài này:** [lessons/10-testing](../../lessons/10-testing/tests/api.rs), chạy bằng `cargo test -p lesson-10-testing`. Test với database thật thì xem [projects/blog-api/tests](../../projects/blog-api/tests/posts.rs).
+
 Điểm mạnh của Axum: `Router` là một `Service` của Tower, nên có thể **gọi trực tiếp trong test mà không cần mở cổng mạng**.
 
 ## Chuẩn bị

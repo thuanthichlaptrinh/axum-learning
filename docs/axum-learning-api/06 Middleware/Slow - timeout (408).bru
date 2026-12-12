@@ -1,0 +1,21 @@
+meta {
+  name: Slow - timeout (408)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/slow
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 408", function () {
+    expect(res.getStatus()).to.equal(408);
+  });
+}
+
+docs {
+  Server cắt request sau 2 giây.
+}

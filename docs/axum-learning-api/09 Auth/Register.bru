@@ -1,0 +1,32 @@
+meta {
+  name: Register
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{email}}",
+    "password": "matkhau123"
+  }
+}
+
+script:pre-request {
+  bru.setVar("email", "user" + Date.now() + "@example.com");
+}
+
+tests {
+  test("status 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}
+
+docs {
+  Sinh email mới mỗi lần gửi và lưu vào biến email.
+}

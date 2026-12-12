@@ -1,5 +1,7 @@
 # 06. Middleware và Tower
 
+> **Code chạy được của bài này:** [lessons/06-middleware](../../lessons/06-middleware/src/main.rs), chạy bằng `cargo run -p lesson-06-middleware`.
+
 Middleware là code chạy **trước và/hoặc sau** handler: log, xác thực, CORS, timeout, nén... Axum không có hệ thống middleware riêng mà dùng luôn **Tower**.
 
 ## Tower trong 2 phút
@@ -30,6 +32,7 @@ Middleware = một `Layer` bọc quanh router hoặc handler.
 
 ```rust
 use std::time::Duration;
+use axum::http::StatusCode;
 use tower::ServiceBuilder;
 use tower_http::{
     cors::{Any, CorsLayer},
@@ -46,7 +49,7 @@ let app = Router::new()
         ServiceBuilder::new()
             .layer(SetRequestIdLayer::x_request_id(MakeRequestUuid))
             .layer(TraceLayer::new_for_http())
-            .layer(TimeoutLayer::new(Duration::from_secs(30)))
+            .layer(TimeoutLayer::with_status_code(StatusCode::REQUEST_TIMEOUT, Duration::from_secs(30)))
             .layer(CorsLayer::new().allow_origin(Any).allow_methods(Any))
             .layer(CompressionLayer::new())
             .layer(RequestBodyLimitLayer::new(10 * 1024 * 1024))

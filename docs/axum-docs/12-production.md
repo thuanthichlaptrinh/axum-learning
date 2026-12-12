@@ -166,8 +166,8 @@ Job quan trọng (gửi email, xử lý thanh toán) cần có hàng đợi bề
 ## 8. OpenAPI / Swagger
 
 ```toml
-utoipa = { version = "5", features = ["axum_extras", "chrono"] }
-utoipa-swagger-ui = { version = "9", features = ["axum"] }
+utoipa = { version = "6", features = ["axum_extras", "chrono"] }
+utoipa-swagger-ui = { version = "10", features = ["axum", "vendored"] }   # vendored: không tải file từ mạng lúc build
 ```
 
 ```rust

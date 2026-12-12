@@ -1,5 +1,7 @@
 # 07. Tự viết Extractor
 
+> **Code chạy được của bài này:** [lessons/07-custom-extractor](../../lessons/07-custom-extractor/src/main.rs), chạy bằng `cargo run -p lesson-07-custom-extractor`.
+
 Tự viết extractor giúp handler sạch hơn: logic lặp lại (xác thực, validate, phân trang) được gom về một chỗ.
 
 ## Hai trait cần biết
@@ -47,7 +49,8 @@ where
             .ok_or(AppError::Unauthorized)?;
 
         let claims = decode_jwt(token).map_err(|_| AppError::Unauthorized)?;
-        Ok(CurrentUser { id: claims.sub, role: claims.role })
+        let id = claims.sub.parse().map_err(|_| AppError::Unauthorized)?;   // sub là chuỗi
+        Ok(CurrentUser { id, role: claims.role })
     }
 }
 
@@ -75,7 +78,8 @@ where
         let keys = JwtKeys::from_ref(state);
         let token = /* lấy Bearer token từ parts.headers như ví dụ trên */ todo!();
         let claims = keys.verify(token).map_err(|_| AppError::Unauthorized)?;
-        Ok(CurrentUser { id: claims.sub, role: claims.role })
+        let id = claims.sub.parse().map_err(|_| AppError::Unauthorized)?;   // sub là chuỗi
+        Ok(CurrentUser { id, role: claims.role })
     }
 }
 ```
@@ -85,7 +89,7 @@ Như vậy extractor không phụ thuộc cứng vào `AppState`, nên dùng l�
 ## Ví dụ 2: `ValidatedJson<T>`: parse và validate trong một bước
 
 ```toml
-validator = { version = "0.20", features = ["derive"] }
+validator = { version = "0.21", features = ["derive"] }
 ```
 
 ```rust

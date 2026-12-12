@@ -1,0 +1,25 @@
+meta {
+  name: Index (response headers)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("x-response-time", function () {
+    expect(res.getHeader("x-response-time")).to.match(/^\d+ms$/);
+  });
+
+  test("x-request-id", function () {
+    expect(res.getHeader("x-request-id")).to.be.a("string");
+  });
+}

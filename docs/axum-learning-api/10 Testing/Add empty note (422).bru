@@ -1,0 +1,23 @@
+meta {
+  name: Add empty note (422)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/notes
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "text": " "
+  }
+}
+
+tests {
+  test("status 422", function () {
+    expect(res.getStatus()).to.equal(422);
+  });
+}

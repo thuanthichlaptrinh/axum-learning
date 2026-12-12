@@ -1,0 +1,35 @@
+meta {
+  name: Update post
+  type: http
+  seq: 17
+}
+
+patch {
+  url: {{baseUrl}}/posts/{{slug}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{anToken}}
+}
+
+body:json {
+  {
+    "title": "Học Axum thật kỹ"
+  }
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("title", function () {
+    expect(res.getBody().title).to.equal("Học Axum thật kỹ");
+  });
+
+  test("body unchanged", function () {
+    expect(res.getBody().body).to.equal("Bài đầu tiên");
+  });
+}

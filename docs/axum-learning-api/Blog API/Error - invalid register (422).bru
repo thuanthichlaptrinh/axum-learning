@@ -1,0 +1,33 @@
+meta {
+  name: Error - invalid register (422)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "sai",
+    "name": " ",
+    "password": "123"
+  }
+}
+
+tests {
+  test("status 422", function () {
+    expect(res.getStatus()).to.equal(422);
+  });
+
+  test("error code VALIDATION_ERROR", function () {
+    expect(res.getBody().error.code).to.equal("VALIDATION_ERROR");
+  });
+
+  test("every field", function () {
+    expect(res.getBody().error.fields).to.have.all.keys("email", "name", "password");
+  });
+}

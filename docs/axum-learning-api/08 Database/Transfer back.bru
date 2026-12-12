@@ -1,0 +1,25 @@
+meta {
+  name: Transfer back
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/transfer
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "from": 2,
+    "to": 1,
+    "amount": 1
+  }
+}
+
+tests {
+  test("status 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

@@ -1,0 +1,25 @@
+meta {
+  name: Me
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{anToken}}
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("email", function () {
+    expect(res.getBody().email).to.equal(bru.getVar("anEmail").toLowerCase());
+  });
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Items - default page
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/items
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("default", function () {
+    expect(res.getBody().limit).to.equal(5);
+  });
+}

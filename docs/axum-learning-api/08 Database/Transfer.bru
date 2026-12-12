@@ -1,0 +1,25 @@
+meta {
+  name: Transfer
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/transfer
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "from": 1,
+    "to": 2,
+    "amount": 1
+  }
+}
+
+tests {
+  test("status 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

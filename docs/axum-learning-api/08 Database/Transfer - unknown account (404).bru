@@ -1,0 +1,29 @@
+meta {
+  name: Transfer - unknown account (404)
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/transfer
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "from": 1,
+    "to": 999999,
+    "amount": 1
+  }
+}
+
+tests {
+  test("status 404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+}
+
+docs {
+  Transaction rollback, tài khoản 1 không bị trừ tiền.
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Admin
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/admin
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: token-admin
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

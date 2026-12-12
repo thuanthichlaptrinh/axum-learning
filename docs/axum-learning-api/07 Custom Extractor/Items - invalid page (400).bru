@@ -1,0 +1,21 @@
+meta {
+  name: Items - invalid page (400)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/items?page=abc
+  body: none
+  auth: none
+}
+
+params:query {
+  page: abc
+}
+
+tests {
+  test("status 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+}

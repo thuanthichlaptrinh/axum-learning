@@ -1,0 +1,32 @@
+meta {
+  name: Login An
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{anEmail}}",
+    "password": "matkhau123"
+  }
+}
+
+script:post-response {
+  bru.setVar("anToken", res.getBody().access_token);
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("token", function () {
+    expect(res.getBody().access_token).to.be.a("string");
+  });
+}

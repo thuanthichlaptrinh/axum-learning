@@ -1,0 +1,21 @@
+meta {
+  name: Panic (500)
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/panic
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 500", function () {
+    expect(res.getStatus()).to.equal(500);
+  });
+}
+
+docs {
+  CatchPanicLayer biến panic thành 500. Server vẫn sống, gửi request khác để kiểm chứng.
+}

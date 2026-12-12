@@ -1,0 +1,29 @@
+meta {
+  name: Internal error (500)
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/report
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 500", function () {
+    expect(res.getStatus()).to.equal(500);
+  });
+
+  test("error code INTERNAL_ERROR", function () {
+    expect(res.getBody().error.code).to.equal("INTERNAL_ERROR");
+  });
+
+  test("does not leak details", function () {
+    expect(res.getBody().error.message).to.equal("Lỗi hệ thống");
+  });
+}
+
+docs {
+  Client chỉ thấy "Lỗi hệ thống". Xem chi tiết trong log của server.
+}

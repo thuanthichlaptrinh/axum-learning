@@ -1,0 +1,31 @@
+meta {
+  name: Update me
+  type: http
+  seq: 12
+}
+
+patch {
+  url: {{baseUrl}}/me
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{anToken}}
+}
+
+body:json {
+  {
+    "name": "An Nguyễn"
+  }
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("name", function () {
+    expect(res.getBody().name).to.equal("An Nguyễn");
+  });
+}

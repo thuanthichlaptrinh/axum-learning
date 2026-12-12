@@ -1,0 +1,21 @@
+meta {
+  name: Delete post
+  type: http
+  seq: 21
+}
+
+delete {
+  url: {{baseUrl}}/posts/{{slug}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{anToken}}
+}
+
+tests {
+  test("status 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

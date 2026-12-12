@@ -1,0 +1,25 @@
+meta {
+  name: CORS
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/
+  body: none
+  auth: none
+}
+
+headers {
+  origin: http://localhost:5173
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("allow origin", function () {
+    expect(res.getHeader("access-control-allow-origin")).to.equal("http://localhost:5173");
+  });
+}

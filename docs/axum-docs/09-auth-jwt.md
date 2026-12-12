@@ -1,5 +1,7 @@
 # 09. Authentication với JWT
 
+> **Code chạy được của bài này:** [lessons/09-auth](../../lessons/09-auth/src/main.rs), chạy bằng `cargo run -p lesson-09-auth`.
+
 ## Luồng tổng quát
 
 ```
@@ -11,8 +13,8 @@
 ## Dependencies
 
 ```toml
-argon2 = "0.5"
-jsonwebtoken = "9"
+argon2 = "0.6"
+jsonwebtoken = { version = "12", features = ["rust_crypto"] }   # bắt buộc chọn rust_crypto hoặc aws_lc_rs
 chrono = { version = "0.4", features = ["serde"] }
 ```
 
@@ -22,15 +24,14 @@ chrono = { version = "0.4", features = ["serde"] }
 
 ```rust
 use argon2::{
-    password_hash::{rand_core::OsRng, PasswordHash, PasswordHasher, PasswordVerifier, SaltString},
+    password_hash::{phc::PasswordHash, PasswordHasher, PasswordVerifier},
     Argon2,
 };
 
 pub fn hash_password(password: &str) -> anyhow::Result<String> {
-    let salt = SaltString::generate(&mut OsRng);
     let hash = Argon2::default()
-        .hash_password(password.as_bytes(), &salt)
-        .map_err(|e| anyhow::anyhow!(e))?
+        .hash_password(password.as_bytes())        // tự sinh salt ngẫu nhiên
+        .map_err(|e| anyhow::anyhow!("{e}"))?
         .to_string();
     Ok(hash)
 }
@@ -48,6 +49,8 @@ pub fn verify_password(password: &str, hash: &str) -> bool {
 > let hash = tokio::task::spawn_blocking(move || hash_password(&password)).await??;
 > ```
 
+> **Đọc code trên mạng:** bài viết cũ dùng `argon2` 0.5 (tự tạo `SaltString`) và `jsonwebtoken` 9 (`from_secret` không trả `Result`). API đã đổi, code trong tài liệu này theo bản mới.
+
 ## Tạo và verify JWT
 
 ```rust
@@ -56,7 +59,7 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Claims {
-    pub sub: i64,      // user id
+    pub sub: String,   // user id. Chuẩn JWT quy định sub là chuỗi
     pub role: String,
     pub exp: usize,    // thời điểm hết hạn (unix timestamp), BẮT BUỘC
     pub iat: usize,
@@ -69,17 +72,17 @@ pub struct JwtKeys {
 }
 
 impl JwtKeys {
-    pub fn new(secret: &[u8]) -> Self {
-        Self {
-            encoding: EncodingKey::from_secret(secret),
-            decoding: DecodingKey::from_secret(secret),
-        }
+    pub fn new(secret: &[u8]) -> anyhow::Result<Self> {
+        Ok(Self {
+            encoding: EncodingKey::from_secret(secret)?,   // lỗi nếu secret rỗng
+            decoding: DecodingKey::from_secret(secret)?,
+        })
     }
 
     pub fn sign(&self, user_id: i64, role: &str) -> anyhow::Result<String> {
         let now = chrono::Utc::now();
         let claims = Claims {
-            sub: user_id,
+            sub: user_id.to_string(),
             role: role.to_string(),
             iat: now.timestamp() as usize,
             exp: (now + chrono::Duration::minutes(15)).timestamp() as usize,
@@ -181,7 +184,8 @@ where
             .verify(token)
             .map_err(|_| AppError::Unauthorized)?;
 
-        Ok(CurrentUser { id: claims.sub, role: claims.role })
+        let id = claims.sub.parse().map_err(|_| AppError::Unauthorized)?;
+        Ok(CurrentUser { id, role: claims.role })
     }
 }
 

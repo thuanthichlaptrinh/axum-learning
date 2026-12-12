@@ -1,0 +1,21 @@
+meta {
+  name: User not found (404)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/users/99
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+
+  test("error code NOT_FOUND", function () {
+    expect(res.getBody().error.code).to.equal("NOT_FOUND");
+  });
+}

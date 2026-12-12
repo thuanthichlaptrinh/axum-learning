@@ -1,5 +1,7 @@
 # 05. Xử lý lỗi
 
+> **Code chạy được của bài này:** [lessons/05-errors](../../lessons/05-errors/src/main.rs), chạy bằng `cargo run -p lesson-05-errors`.
+
 ## Triết lý của Axum
 
 Axum yêu cầu mọi lỗi đều phải được **chuyển thành response**. Handler trả `Result<T, E>` với `E: IntoResponse`, và server không bao giờ "sập" vì một handler lỗi.

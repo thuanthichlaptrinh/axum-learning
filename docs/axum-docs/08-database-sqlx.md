@@ -1,11 +1,13 @@
 # 08. Database với SQLx
 
+> **Code chạy được của bài này:** [lessons/08-database](../../lessons/08-database/src/main.rs), chạy bằng `cargo run -p lesson-08-database`.
+
 [SQLx](https://github.com/launchbadge/sqlx) là thư viện SQL async, **không phải ORM**: bạn tự viết SQL, còn SQLx có thể **kiểm tra câu SQL lúc compile** với database thật.
 
 ## Cài đặt
 
 ```toml
-sqlx = { version = "0.8", features = ["runtime-tokio", "tls-rustls", "postgres", "macros", "migrate", "chrono", "uuid"] }
+sqlx = { version = "0.9", features = ["runtime-tokio", "tls-rustls", "postgres", "macros", "migrate", "chrono", "uuid"] }
 chrono = { version = "0.4", features = ["serde"] }
 uuid = { version = "1", features = ["serde", "v4"] }
 dotenvy = "0.15"
@@ -26,12 +28,14 @@ services:
       POSTGRES_USER: app
       POSTGRES_PASSWORD: app
       POSTGRES_DB: app
-    ports: ["5432:5432"]
+    ports: ["5433:5432"]   # 5433 ở máy thật, tránh đụng Postgres khác đang dùng 5432
 ```
+
+Repo này có sẵn [docker-compose.yml](../../docker-compose.yml) ở thư mục gốc, chỉ cần chạy `docker compose up -d --wait`.
 
 ```bash
 # .env
-DATABASE_URL=postgres://app:app@localhost:5432/app
+DATABASE_URL=postgres://app:app@localhost:5433/app
 ```
 
 ## Migration
@@ -129,6 +133,10 @@ let user = sqlx::query_as!(User, "SELECT id, email, name, created_at FROM users 
     .await?;
 ```
 
+> Code trong repo này dùng **kiểu 1**, để `cargo build` chạy được cả khi chưa bật Postgres. Đổi lại, viết sai SQL chỉ phát hiện khi chạy, nên phải có test cho từng câu query.
+>
+> Từ SQLx 0.9, câu SQL phải là chuỗi cố định (`&'static str`). Truyền `String` ghép bằng `format!` sẽ **không compile**, nhờ đó khó mắc lỗi SQL injection hơn.
+
 | Hàm `fetch_*` | Trả về |
 | --- | --- |
 | `fetch_one` | `T`, lỗi `RowNotFound` nếu không có dòng nào |
@@ -175,8 +183,7 @@ async fn create(
     .fetch_one(&db)
     .await
     .map_err(|e| match &e {
-        // 23505 = vi phạm UNIQUE
-        sqlx::Error::Database(db_err) if db_err.code().as_deref() == Some("23505") => {
+        sqlx::Error::Database(db_err) if db_err.is_unique_violation() => {
             AppError::Conflict("Email đã tồn tại".into())
         }
         _ => e.into(),

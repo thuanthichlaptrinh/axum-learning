@@ -1,0 +1,40 @@
+meta {
+  name: Create post
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/posts
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{anToken}}
+}
+
+body:json {
+  {
+    "title": "Học Axum từ đầu",
+    "body": "Bài đầu tiên"
+  }
+}
+
+script:post-response {
+  bru.setVar("slug", res.getBody().slug);
+}
+
+tests {
+  test("status 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("slug", function () {
+    expect(res.getBody().slug).to.match(/^hoc-axum-tu-dau/);
+  });
+}
+
+docs {
+  Lưu slug vào biến slug cho các request sau.
+}

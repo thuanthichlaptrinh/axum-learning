@@ -1,0 +1,25 @@
+meta {
+  name: Transfer - not enough (422)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/transfer
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "from": 1,
+    "to": 2,
+    "amount": 999999
+  }
+}
+
+tests {
+  test("status 422", function () {
+    expect(res.getStatus()).to.equal(422);
+  });
+}
