@@ -1,0 +1,44 @@
+# docker compose up -d --wait              chạy Postgres (dùng hằng ngày)
+# docker compose --profile app up --build  chạy cả Blog API trong container
+# docker compose down                      tắt, giữ dữ liệu
+# docker compose down -v                   tắt và XOÁ dữ liệu
+name: axum-learning
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: blog
+    ports:
+      # Cổng 5433 ở máy thật → 5432 trong container, để không đụng Postgres khác ở 5432.
+      # 127.0.0.1: chỉ máy này truy cập được, máy khác trong mạng thì không.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d blog"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  blog-api:
+    profiles: ["app"] # chỉ chạy khi có --profile app
+    build:
+      context: .
+      dockerfile: projects/blog-api/Dockerfile
+    environment:
+      DATABASE_URL: postgres://app:app@db:5432/blog
+      # Lấy từ file .env ở thư mục gốc. Thiếu thì app tự báo lỗi và dừng.
+      JWT_SECRET: ${JWT_SECRET:-}
+      LOG_FORMAT: json
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:
