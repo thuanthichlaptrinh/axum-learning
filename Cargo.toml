@@ -14,7 +14,14 @@ members = [
     "lessons/02-extractors",
     "lessons/03-responses",
     "lessons/04-state",
+    "lessons/05-errors",
+    "lessons/06-middleware",
+    "lessons/07-custom-extractor",
+    "lessons/08-database",
+    "lessons/09-auth",
+    "lessons/10-testing",
     "projects/todo-api",
+    "projects/blog-api",
 ]
 
 [workspace.package]
@@ -31,3 +38,25 @@ tower = { version = "0.5", features = ["util"] }
 tower-http = { version = "0.6", features = ["trace", "fs"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+anyhow = "1"
+validator = { version = "0.21", features = ["derive"] }
+argon2 = "0.6"
+# jsonwebtoken bắt buộc chọn một bộ mã hoá: rust_crypto (thuần Rust) hoặc aws_lc_rs
+jsonwebtoken = { version = "12", features = ["rust_crypto"] }
+chrono = { version = "0.4", features = ["serde"] }
+dotenvy = "0.15"
+sqlx = { version = "0.9", default-features = false, features = [
+    "runtime-tokio",
+    "tls-rustls",
+    "postgres",
+    "macros",
+    "migrate",
+    "chrono",
+] }
+
+# Argon2 cố tình tốn CPU. Ở bản debug (không tối ưu) nó chậm gấp nhiều lần,
+# nên bật tối ưu riêng cho hai crate này để chạy thử và test nhanh hơn.
+[profile.dev.package.argon2]
+opt-level = 3
+[profile.dev.package.blake2]
+opt-level = 3

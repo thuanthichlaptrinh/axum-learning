@@ -1,0 +1,34 @@
+[package]
+name = "blog-api"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+argon2.workspace = true
+axum.workspace = true
+chrono.workspace = true
+dotenvy.workspace = true
+jsonwebtoken.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+slug = "0.1"
+sqlx.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tower.workspace = true
+tower-http = { workspace = true, features = [
+    "catch-panic",
+    "compression-gzip",
+    "cors",
+    "request-id",
+    "sensitive-headers",
+    "timeout",
+] }
+tracing.workspace = true
+tracing-subscriber = { workspace = true, features = ["json"] }
+utoipa = { version = "6", features = ["axum_extras", "chrono"] }
+# vendored: dùng file Swagger UI đóng gói sẵn, không tải từ mạng lúc build
+utoipa-swagger-ui = { version = "10", features = ["axum", "vendored"] }
+uuid = { version = "1", features = ["v4"] }
+validator.workspace = true
