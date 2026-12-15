@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Realtime Chat</title>
+<style>
+  :root { color-scheme: light dark; --line: light-dark(#d5d9de, #3a4048); --soft: light-dark(#f2f4f6, #23272d);
+          --accent: #0a7a5c; --dim: light-dark(#5c6670, #9aa5b1) }
+  * { box-sizing: border-box }
+  [hidden] { display: none !important }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; height: 100dvh; display: grid }
+  button, input { font: inherit; padding: .5rem .7rem; border: 1px solid var(--line); border-radius: 6px }
+  button { cursor: pointer; background: var(--soft) } button.main { background: var(--accent); color: #fff; border-color: transparent }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
+  #login { place-self: center; width: min(20rem, 90vw); display: grid; gap: .7rem }
+  #login h1 { margin: 0; font-size: 1.4rem } #login div { display: flex; gap: .5rem } #login div button { flex: 1 }
+  .error { color: light-dark(#b3261e, #ff8a80); min-height: 1.4em; margin: 0 }
+  #app { display: grid; grid-template-columns: 15rem 1fr; min-height: 0 }
+  aside { border-right: 1px solid var(--line); padding: 1rem; display: flex; flex-direction: column; gap: .8rem; overflow: auto }
+  aside form { display: flex; gap: .4rem } aside input { min-width: 0; flex: 1 }
+  #rooms { display: grid; gap: .2rem } #rooms button { text-align: left; background: none; border-color: transparent; overflow-wrap: anywhere }
+  #rooms button[aria-current] { background: var(--soft); font-weight: 600 }
+  main { display: grid; grid-template-rows: auto 1fr auto auto; min-width: 0; min-height: 0 }
+  header { display: flex; gap: .8rem; align-items: center; padding: .7rem 1rem; border-bottom: 1px solid var(--line) }
+  header h2 { margin: 0; font-size: 1.05rem; flex: 1; overflow-wrap: anywhere } .dim { color: var(--dim); font-size: .85rem }
+  #list { overflow: auto; padding: 1rem; display: flex; flex-direction: column; gap: .6rem }
+  .msg b { margin-right: .5rem } .msg p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere } .msg img { max-width: min(20rem, 100%); border-radius: 6px; display: block }
+  #typing { height: 1.5rem; padding: 0 1rem }
+  #composer { display: flex; gap: .5rem; padding: .7rem 1rem; border-top: 1px solid var(--line) } #composer input[name=body] { flex: 1; min-width: 0 }
+  #toast { position: fixed; right: 1rem; top: 1rem; max-width: 20rem; background: var(--accent); color: #fff; padding: .7rem 1rem; border-radius: 6px }
+  @media (max-width: 40rem) { #app { grid-template-columns: 1fr; grid-template-rows: auto 1fr } aside { border-right: 0; border-bottom: 1px solid var(--line); max-height: 35dvh } }
+</style>
+</head>
+<body>
+<form id="login">
+  <h1>Realtime Chat</h1>
+  <label>Tên đăng nhập<br><input name="username" required autocomplete="username" style="width:100%"></label>
+  <label>Mật khẩu<br><input name="password" type="password" required autocomplete="current-password" style="width:100%"></label>
+  <div><button class="main" value="login">Đăng nhập</button><button value="register">Đăng ký</button></div>
+  <p class="error" role="alert"></p>
+</form>
+
+<div id="app" hidden>
+  <aside>
+    <div>Xin chào <b id="me"></b></div>
+    <form id="newRoom"><input name="name" placeholder="Tên phòng mới" required maxlength="50" aria-label="Tên phòng mới"><button>Tạo</button></form>
+    <nav id="rooms"></nav>
+  </aside>
+  <main>
+    <header><h2 id="title">Chọn một phòng</h2><span id="online" class="dim"></span><span id="conn" class="dim"></span><button id="leave" hidden>Rời phòng</button></header>
+    <div id="list"></div>
+    <div id="typing" class="dim"></div>
+    <form id="composer" hidden>
+      <input name="body" placeholder="Nhập tin nhắn, @ten để nhắc" maxlength="2000" autocomplete="off" aria-label="Tin nhắn">
+      <input id="file" type="file" accept="image/*" hidden><button type="button" id="pick">Ảnh</button><button class="main">Gửi</button>
+    </form>
+  </main>
+</div>
+<div id="toast" role="status" hidden></div>
+
+<script type="module">
+const $ = (id) => document.getElementById(id)
+let token, me, room, ws, retry = 0, oldest, seen = new Set()
+
+// ---------- REST ----------
+async function api(method, path, body) {
+  const headers = token ? { authorization: `Bearer ${token}` } : {}
+  if (body && !(body instanceof FormData)) { headers["content-type"] = "application/json"; body = JSON.stringify(body) }
+  const res = await fetch(path, { method, headers, body })
+  const json = res.headers.get("content-type")?.includes("json") ? await res.json() : null
+  if (!res.ok) throw new Error(json?.error?.message ?? `Lỗi ${res.status}`)
+  return json
+}
+const ticket = async () => (await api("POST", "/tickets")).ticket
+function toast(text) { $("toast").textContent = text; $("toast").hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => $("toast").hidden = true, 4000) }
+const attempt = (fn) => async (e) => { e?.preventDefault?.(); try { await fn(e) } catch (err) { toast(err.message) } }
+
+// ---------- Đăng nhập ----------
+$("login").onsubmit = async (e) => {
+  e.preventDefault()
+  const f = e.target, input = { username: f.username.value, password: f.password.value }
+  try {
+    if (e.submitter.value === "register") await api("POST", "/auth/register", input)
+    token = (await api("POST", "/auth/login", input)).access_token
+  } catch (err) { f.querySelector(".error").textContent = err.message; return }
+  me = input.username; $("me").textContent = me
+  f.hidden = true; $("app").hidden = false
+  listenNotifications(); await loadRooms()
+}
+
+// ---------- Phòng ----------
+async function loadRooms() {
+  const rooms = await api("GET", "/rooms")
+  $("rooms").replaceChildren(...rooms.map((r) => {
+    const b = document.createElement("button")
+    b.textContent = r.joined ? `# ${r.name}` : `# ${r.name} (chưa vào)`
+    if (r.id === room?.id) b.setAttribute("aria-current", "true")
+    b.onclick = attempt(() => openRoom(r))
+    return b
+  }))
+}
+$("newRoom").onsubmit = attempt(async (e) => { const r = await api("POST", "/rooms", { name: e.target.name.value }); e.target.reset(); await openRoom(r) })
+async function openRoom(r) {
+  if (!r.joined) await api("POST", `/rooms/${r.id}/members/me`)
+  room = r; retry = 0
+  $("title").textContent = `# ${r.name}`; $("composer").hidden = $("leave").hidden = false
+  await connect(); await loadRooms(); $("composer").body.focus()
+}
+$("leave").onclick = attempt(async () => { await api("DELETE", `/rooms/${room.id}/members/me`); closeRoom(); await loadRooms() })
+function closeRoom() {
+  const old = ws; ws = room = undefined; old?.close()
+  $("title").textContent = "Chọn một phòng"; $("composer").hidden = $("leave").hidden = true
+  $("list").replaceChildren(); $("online").textContent = $("conn").textContent = ""
+}
+
+// ---------- WebSocket ----------
+async function connect() {
+  const target = room, previous = ws
+  const url = new URL(`/rooms/${target.id}/ws?ticket=${await ticket()}`, location.href)
+  url.protocol = url.protocol.replace("http", "ws")
+  if (room !== target) return // đã chuyển sang phòng khác trong lúc chờ
+  const socket = ws = new WebSocket(url)
+  previous?.close()
+  // Nối WebSocket TRƯỚC, tải lịch sử SAU, rồi bỏ tin trùng theo id.
+  // Làm ngược lại thì tin gửi đúng vào khoảng giữa hai bước sẽ bị mất.
+  socket.onopen = () => { retry = 0; reload().catch((e) => toast(e.message)) }
+  socket.onmessage = (e) => { if (socket === ws) onEvent(JSON.parse(e.data)) }
+  socket.onclose = (e) => {
+    if (socket !== ws) return
+    if (e.code === 1000) return closeRoom() // đã rời phòng (có thể từ tab khác)
+    // Chờ lâu dần: 1s, 2s, 4s... kèm số ngẫu nhiên, để 1000 client không cùng ùa vào một lúc
+    const wait = Math.min(30, 2 ** retry++) * (0.5 + Math.random())
+    $("conn").textContent = `mất kết nối, thử lại sau ${wait.toFixed(0)}s`
+    const again = () => { if (socket === ws) connect().catch(() => setTimeout(again, 3000)) }
+    setTimeout(again, wait * 1000)
+  }
+}
+function onEvent(ev) {
+  if (ev.type === "welcome") $("conn").textContent = `nối vào: ${ev.instance}`
+  else if (ev.type === "message") { const l = $("list"), atEnd = l.scrollHeight - l.scrollTop - l.clientHeight < 80; addMessage(ev); if (atEnd) l.scrollTop = l.scrollHeight; $("typing").textContent = "" }
+  else if (ev.type === "typing" && ev.user.username !== me) { $("typing").textContent = `${ev.user.username} đang gõ...`; clearTimeout(onEvent.t); onEvent.t = setTimeout(() => $("typing").textContent = "", 3000) }
+  else if (["online", "offline", "left"].includes(ev.type)) loadOnline()
+  else if (ev.type === "resync") reload()
+  else if (ev.type === "error") toast(ev.message)
+}
+async function loadOnline() {
+  if (!room) return
+  const users = await api("GET", `/rooms/${room.id}/online`)
+  $("online").textContent = `online: ${users.map((u) => u.username).join(", ")}`
+}
+
+// ---------- Tin nhắn ----------
+// Luôn dùng textContent, KHÔNG dùng innerHTML: tin nhắn có thể chứa <script> của người khác
+function render(m) {
+  const div = document.createElement("div"), who = document.createElement("b"), at = document.createElement("span")
+  div.className = "msg"; who.textContent = m.user.username; at.className = "dim"; at.textContent = new Date(m.created_at).toLocaleTimeString("vi")
+  div.append(who, at)
+  if (m.body) { const p = document.createElement("p"); p.textContent = m.body; div.append(p) }
+  if (m.image_url) { const img = new Image(); img.src = m.image_url; img.alt = `Ảnh của ${m.user.username}`; div.append(img) }
+  return div
+}
+function addMessage(m) { if (seen.has(m.id)) return; seen.add(m.id); $("list").append(render(m)) }
+async function reload() {
+  const target = room, page = await api("GET", `/rooms/${target.id}/messages?limit=50`)
+  if (room !== target) return
+  seen = new Set(); $("list").replaceChildren(); oldest = page.at(-1)?.id
+  page.reverse().forEach(addMessage)
+  $("list").scrollTop = $("list").scrollHeight
+  await loadOnline()
+}
+// Cuộn lên đầu thì tải thêm 50 tin cũ hơn (keyset pagination)
+$("list").onscroll = attempt(async () => {
+  const l = $("list")
+  if (l.scrollTop > 0 || !oldest || l.loading) return
+  l.loading = true
+  try {
+    const target = room, page = await api("GET", `/rooms/${target.id}/messages?limit=50&before=${oldest}`)
+    if (room !== target) return
+    oldest = page.at(-1)?.id
+    const height = l.scrollHeight
+    for (const m of page) { seen.add(m.id); l.prepend(render(m)) }
+    l.scrollTop = l.scrollHeight - height
+  } finally { l.loading = false }
+})
+const send = (ev) => { if (ws?.readyState === WebSocket.OPEN) { ws.send(JSON.stringify(ev)); return true } toast("Chưa kết nối"); return false }
+$("composer").onsubmit = (e) => { e.preventDefault(); const i = e.target.body; if (i.value.trim() && send({ type: "message", body: i.value })) i.value = "" }
+$("composer").body.oninput = () => { if (Date.now() - (send.typed ?? 0) > 2000 && ws?.readyState === WebSocket.OPEN) { send.typed = Date.now(); send({ type: "typing" }) } }
+$("pick").onclick = () => $("file").click()
+$("file").onchange = attempt(async (e) => { const form = new FormData(); form.append("file", e.target.files[0]); e.target.value = ""; await api("POST", `/rooms/${room.id}/images`, form) })
+
+// ---------- SSE ----------
+async function listenNotifications() {
+  const again = () => setTimeout(listenNotifications, 3000)
+  try {
+    const es = new EventSource(`/notifications?ticket=${await ticket()}`)
+    es.addEventListener("mention", (e) => { const m = JSON.parse(e.data).message; toast(`${m.user.username} nhắc tới bạn: ${m.body}`) })
+    // EventSource tự nối lại bằng URL cũ, nhưng vé chỉ dùng một lần → tự xin vé mới
+    es.onerror = () => { es.close(); again() }
+  } catch { again() }
+}
+</script>
+</body>
+</html>

@@ -20,8 +20,14 @@ members = [
     "lessons/08-database",
     "lessons/09-auth",
     "lessons/10-testing",
+    "lessons/11-websocket-sse",
+    "lessons/12-tower-layer",
+    "lessons/13-upload-streaming",
+    "lessons/14-architecture",
+    "lessons/15-background-jobs",
     "projects/todo-api",
     "projects/blog-api",
+    "projects/realtime-chat",
 ]
 
 [workspace.package]
@@ -45,6 +51,13 @@ argon2 = "0.6"
 jsonwebtoken = { version = "12", features = ["rust_crypto"] }
 chrono = { version = "0.4", features = ["serde"] }
 dotenvy = "0.15"
+async-trait = "0.1"
+futures-util = "0.3"
+pin-project-lite = "0.2"
+tokio-stream = { version = "0.1", features = ["sync"] }
+# rt: TaskTracker và CancellationToken. io: ReaderStream và StreamReader
+tokio-util = { version = "0.7", features = ["rt", "io"] }
+uuid = { version = "1", features = ["v4"] }
 sqlx = { version = "0.9", default-features = false, features = [
     "runtime-tokio",
     "tls-rustls",

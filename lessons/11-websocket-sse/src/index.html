@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<title>Lesson 11</title>
+<style>
+  body { font: 16px system-ui; max-width: 40rem; margin: 2rem auto; padding: 0 1rem }
+  #log { border: 1px solid #bbb; border-radius: 6px; height: 16rem; overflow: auto; padding: .5rem; white-space: pre-wrap }
+  form { display: flex; gap: .5rem; margin: .5rem 0 2rem } input { flex: 1; padding: .5rem; font: inherit }
+</style>
+<h1>WebSocket: phòng chat</h1>
+<p>Mở trang này ở hai tab để chat với nhau.</p>
+<div id="log"></div>
+<form id="form"><input id="text" placeholder="Nhập tin nhắn" autofocus><button>Gửi</button></form>
+<h1>SSE: đồng hồ của server</h1>
+<p id="clock">...</p>
+<script>
+  const log = (line) => { const el = document.getElementById("log"); el.append(line + "\n"); el.scrollTop = el.scrollHeight }
+
+  const name = prompt("Tên của bạn?", "An") || "Ẩn danh"
+  const ws = new WebSocket(`ws://${location.host}/chat?name=${encodeURIComponent(name)}`)
+  ws.onmessage = (e) => { const m = JSON.parse(e.data); log(m.kind === "text" ? `${m.from}: ${m.text}` : `* ${m.text}`) }
+  ws.onclose = () => log("* Mất kết nối. WebSocket KHÔNG tự nối lại, hãy tải lại trang.")
+  form.onsubmit = (e) => { e.preventDefault(); if (text.value) ws.send(text.value); text.value = "" }
+
+  // EventSource tự nối lại khi mất kết nối: thử tắt rồi bật lại server mà xem
+  const es = new EventSource("/clock")
+  es.addEventListener("tick", (e) => { clock.textContent = `Server đã chạy ${e.data} giây` })
+  es.onerror = () => { clock.textContent = "Mất kết nối, đang tự thử lại..." }
+</script>
+</html>
