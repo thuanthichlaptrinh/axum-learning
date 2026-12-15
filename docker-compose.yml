@@ -1,7 +1,8 @@
-# docker compose up -d --wait              chạy Postgres (dùng hằng ngày)
-# docker compose --profile app up --build  chạy cả Blog API trong container
-# docker compose down                      tắt, giữ dữ liệu
-# docker compose down -v                   tắt và XOÁ dữ liệu
+# docker compose up -d --wait               chạy Postgres và Redis (dùng hằng ngày)
+# docker compose --profile app up --build   chạy cả Blog API trong container
+# docker compose --profile chat up --build  chạy Realtime Chat: 2 instance sau nginx
+# docker compose down                       tắt, giữ dữ liệu
+# docker compose down -v                    tắt và XOÁ dữ liệu
 name: axum-learning
 
 services:
@@ -12,14 +13,26 @@ services:
       POSTGRES_PASSWORD: app
       POSTGRES_DB: blog
     ports:
-      # Cổng 5433 ở máy thật → 5432 trong container, để không đụng Postgres khác ở 5432.
+      # Cổng 55432 ở máy thật → 5432 trong container, để không đụng Postgres của dự án khác.
       # 127.0.0.1: chỉ máy này truy cập được, máy khác trong mạng thì không.
-      - "127.0.0.1:5433:5432"
+      - "127.0.0.1:55432:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
       - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U app -d blog"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:8.2-alpine
+    # Chỉ giữ dữ liệu tạm (pub/sub, vé, trạng thái online) nên không cần ghi xuống đĩa
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:56379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
       interval: 2s
       timeout: 3s
       retries: 20
@@ -40,5 +53,41 @@ services:
       db:
         condition: service_healthy
 
+  # `&chat` đặt tên cho cả khối này, chat-2 dùng lại bằng `<<: *chat`
+  chat-1: &chat
+    profiles: ["chat"]
+    image: axum-learning-realtime-chat
+    build:
+      context: .
+      dockerfile: projects/realtime-chat/Dockerfile
+    environment: &chat-env
+      CHAT_DATABASE_URL: postgres://app:app@db:5432/chat
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-}
+      LOG_FORMAT: json
+      INSTANCE: chat-1
+    volumes:
+      # Hai instance phải thấy chung ảnh. Nhiều máy thật thì dùng S3 thay cho volume.
+      - chat-uploads:/data/uploads
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  chat-2:
+    <<: *chat
+    environment:
+      <<: *chat-env
+      INSTANCE: chat-2
+
+  nginx:
+    profiles: ["chat"]
+    image: nginx:1.29-alpine
+    ports:
+      - "127.0.0.1:8088:80"
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on: [chat-1, chat-2]
+
 volumes:
   db-data:
+  chat-uploads:

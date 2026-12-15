@@ -28,14 +28,14 @@ services:
       POSTGRES_USER: app
       POSTGRES_PASSWORD: app
       POSTGRES_DB: app
-    ports: ["5433:5432"]   # 5433 ở máy thật, tránh đụng Postgres khác đang dùng 5432
+    ports: ["55432:5432"]   # 55432 ở máy thật, tránh đụng Postgres khác đang dùng 5432
 ```
 
 Repo này có sẵn [docker-compose.yml](../../docker-compose.yml) ở thư mục gốc, chỉ cần chạy `docker compose up -d --wait`.
 
 ```bash
 # .env
-DATABASE_URL=postgres://app:app@localhost:5433/app
+DATABASE_URL=postgres://app:app@localhost:55432/app
 ```
 
 ## Migration

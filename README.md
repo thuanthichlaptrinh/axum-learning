@@ -164,7 +164,7 @@ Cả repo là một cargo workspace: mỗi bài học và mỗi project là mộ
 ```
 axum-learning/
 ├── Cargo.toml              # workspace + [workspace.dependencies]
-├── docker-compose.yml      # Postgres (cổng 5433) cho lesson 08 và blog-api
+├── docker-compose.yml      # Postgres (cổng 55432) cho lesson 08 và blog-api
 ├── .env.example            # mẫu cấu hình, copy thành .env
 ├── .github/workflows/      # CI: fmt, clippy, test
 ├── docs/

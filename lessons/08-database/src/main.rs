@@ -28,7 +28,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 use sqlx::{FromRow, PgPool, postgres::PgPoolOptions};
 
-const DEFAULT_DATABASE_URL: &str = "postgres://app:app@localhost:5433/lessons";
+const DEFAULT_DATABASE_URL: &str = "postgres://app:app@localhost:55432/lessons";
 
 // ---------- Model ----------
 
