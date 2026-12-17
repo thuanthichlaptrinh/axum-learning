@@ -6,10 +6,10 @@ Lộ trình học [Axum](https://github.com/tokio-rs/axum) một cách bài bả
 
 ## Mục lục
 
-- [Giai đoạn 0: Nền tảng Rust](#giai-đoạn-0-nền-tảng-rust-2-4-tuần)
-- [Giai đoạn 1: Intern, Axum cơ bản](#giai-đoạn-1-intern-axum-cơ-bản-2-3-tuần)
-- [Giai đoạn 2: Junior, làm được app thật](#giai-đoạn-2-junior-làm-được-app-thật-1-2-tháng)
-- [Giai đoạn 3: Mid-level, hiểu sâu bên trong](#giai-đoạn-3-mid-level-hiểu-sâu-bên-trong-2-3-tháng)
+- [Giai đoạn 0: Nền tảng Rust](#giai-đoạn-0-nền-tảng-rust-24-tuần)
+- [Giai đoạn 1: Intern, Axum cơ bản](#giai-đoạn-1-intern-axum-cơ-bản-23-tuần)
+- [Giai đoạn 2: Junior, làm được app thật](#giai-đoạn-2-junior-làm-được-app-thật-12-tháng)
+- [Giai đoạn 3: Mid-level, hiểu sâu bên trong](#giai-đoạn-3-mid-level-hiểu-sâu-bên-trong-23-tháng)
 - [Giai đoạn 4: Senior, production và thiết kế hệ thống](#giai-đoạn-4-senior-production-và-thiết-kế-hệ-thống-liên-tục)
 - [Cấu trúc repo](#cấu-trúc-repo)
 - [Tài liệu tham khảo](#tài-liệu-tham-khảo)
@@ -103,6 +103,8 @@ Chuyển từ "dùng được" sang "hiểu tại sao".
 
 WebSocket có auth, lưu lịch sử chat, Redis pub/sub, tài liệu OpenAPI.
 
+**Học ở đâu trong repo:** docs Axum bài 06 (phần nâng cao), 07, 11, 12, [lessons](lessons/README.md) 11 đến 15, rồi [projects/realtime-chat](projects/realtime-chat/README.md) (chia thành 8 milestone).
+
 - [ ] Hoàn thành
 
 ---
@@ -164,9 +166,10 @@ Cả repo là một cargo workspace: mỗi bài học và mỗi project là mộ
 ```
 axum-learning/
 ├── Cargo.toml              # workspace + [workspace.dependencies]
-├── docker-compose.yml      # Postgres (cổng 55432) cho lesson 08 và blog-api
+├── docker-compose.yml      # Postgres (cổng 55432), Redis (56379), nginx
 ├── .env.example            # mẫu cấu hình, copy thành .env
 ├── .github/workflows/      # CI: fmt, clippy, test
+├── docker/                 # init.sql cho Postgres, nginx.conf cho realtime-chat
 ├── docs/
 │   ├── rust-docs/          # lý thuyết Rust cơ bản (giai đoạn 0)
 │   ├── axum-docs/          # tài liệu Axum tiếng Việt
@@ -183,12 +186,17 @@ axum-learning/
 │   ├── 07-custom-extractor/
 │   ├── 08-database/        # cần Postgres
 │   ├── 09-auth/
-│   └── 10-testing/
+│   ├── 10-testing/
+│   ├── 11-websocket-sse/
+│   ├── 12-tower-layer/
+│   ├── 13-upload-streaming/
+│   ├── 14-architecture/
+│   └── 15-background-jobs/
 └── projects/
     ├── todo-api/           # Project 1 (giai đoạn 1)
     ├── blog-api/           # Project 2 (giai đoạn 2, cần Postgres)
-    ├── realtime-chat/      # Project 3 (sắp làm)
-    └── mini-ecommerce/     # Project 4
+    ├── realtime-chat/      # Project 3 (giai đoạn 3, cần Postgres và Redis)
+    └── mini-ecommerce/     # Project 4 (sắp làm)
 ```
 
 ### Chạy
@@ -199,14 +207,14 @@ cargo test -p rust-01-ownership     # kiểm tra bài tập Rust cơ bản
 cargo run -p lesson-01-routing      # chạy một bài Axum
 cargo run -p todo-api               # chạy project
 cargo test -p todo-api              # test một crate
-cargo test --workspace              # test tất cả (cần Postgres và .env vì có blog-api)
-cargo test --workspace --exclude blog-api   # test tất cả, không cần Postgres
+cargo test --workspace              # test tất cả (cần Postgres, Redis và .env)
+cargo test --workspace --exclude blog-api --exclude realtime-chat   # không cần Docker
 ```
 
-Lesson 08 và blog-api cần Postgres (bật Docker Desktop trước):
+Lesson 08 và blog-api cần Postgres, realtime-chat cần cả Postgres và Redis (bật Docker Desktop trước):
 
 ```bash
-docker compose up -d --wait                             # bật
+docker compose up -d --wait                             # bật Postgres và Redis
 cp .env.example .env                                    # chỉ làm một lần
 echo "JWT_SECRET=$(openssl rand -hex 32)" >> .env       # chỉ làm một lần
 docker compose down                                     # tắt, vẫn giữ dữ liệu

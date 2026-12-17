@@ -1,0 +1,25 @@
+meta {
+  name: Error - history before joining (403)
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{baseUrl}}/rooms/{{roomId}}/messages
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{chatBinhToken}}
+}
+
+tests {
+  test("status 403", function () {
+    expect(res.getStatus()).to.equal(403);
+  });
+
+  test("code", function () {
+    expect(res.getBody().error.code).to.equal("NOT_A_MEMBER");
+  });
+}

@@ -267,7 +267,7 @@ impl UserRepo {
 }
 ```
 
-Muốn mock được khi test thì dùng trait. Xem phần kiến trúc ở [bài 12](12-production.md#kiến-trúc-phân-tầng).
+Muốn mock được khi test thì dùng trait. Xem phần kiến trúc ở [bài 12](12-production.md#9-kiến-trúc-phân-tầng).
 
 ## Các lựa chọn khác
 

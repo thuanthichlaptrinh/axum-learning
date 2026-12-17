@@ -1,0 +1,21 @@
+meta {
+  name: Heavy
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/heavy
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}
+
+docs {
+  Mất 1 giây. Muốn thấy 503, gửi 5 request cùng lúc bằng lệnh curl ở đầu main.rs.
+}

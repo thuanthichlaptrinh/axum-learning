@@ -1,0 +1,21 @@
+meta {
+  name: List rooms
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/rooms
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{chatBinhToken}}
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

@@ -1,0 +1,25 @@
+meta {
+  name: Elapsed header
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("x-elapsed-us", function () {
+    expect(res.getHeader("x-elapsed-us")).to.be.a("string");
+  });
+}
+
+docs {
+  Header x-elapsed-us do ElapsedLayer viết tay gắn vào.
+}

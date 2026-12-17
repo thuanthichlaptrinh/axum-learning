@@ -1,0 +1,30 @@
+meta {
+  name: History
+  type: http
+  seq: 14
+}
+
+get {
+  url: {{baseUrl}}/rooms/{{roomId}}/messages?limit=20
+  body: none
+  auth: bearer
+}
+
+params:query {
+  limit: 20
+}
+
+auth:bearer {
+  token: {{chatBinhToken}}
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}
+
+docs {
+  Mới nhất trước. Trang kế: thêm before=<id của tin cuối cùng>.
+  Muốn có tin, hãy chat ở http://localhost:3000 rồi gửi lại request này.
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Leave room
+  type: http
+  seq: 19
+}
+
+delete {
+  url: {{baseUrl}}/rooms/{{roomId}}/members/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{chatBinhToken}}
+}
+
+tests {
+  test("status 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

@@ -1,0 +1,32 @@
+meta {
+  name: Register An
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "{{chatAn}}",
+    "password": "matkhau123"
+  }
+}
+
+script:pre-request {
+  bru.setVar("chatAn", "an_" + Date.now().toString(36));
+}
+
+tests {
+  test("status 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}
+
+docs {
+  Sinh tên mới mỗi lần gửi và lưu vào biến chatAn.
+}

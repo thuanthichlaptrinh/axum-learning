@@ -1,0 +1,39 @@
+meta {
+  name: Create room
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/rooms
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{chatAnToken}}
+}
+
+body:json {
+  {
+    "name": "{{roomName}}"
+  }
+}
+
+script:pre-request {
+  bru.setVar("roomName", "Phòng " + Date.now());
+}
+
+script:post-response {
+  bru.setVar("roomId", res.getBody().id);
+}
+
+tests {
+  test("status 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("joined", function () {
+    expect(res.getBody().joined).to.equal(true);
+  });
+}

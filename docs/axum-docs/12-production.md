@@ -54,6 +54,8 @@ async fn get_user(db: &PgPool, id: i64) -> sqlx::Result<User> {
 
 ## 3. Graceful shutdown
 
+> Code chạy được của mục 3 và mục 7: [lessons/15-background-jobs](../../lessons/15-background-jobs/src/main.rs).
+
 Khi nhận tín hiệu tắt (Ctrl+C, hoặc SIGTERM từ Docker/Kubernetes), server ngừng nhận kết nối mới nhưng **chờ các request đang chạy xong**:
 
 ```rust
@@ -192,6 +194,8 @@ let app = Router::new()
 Mở `http://localhost:3000/docs` để xem. Hãy kiểm tra phiên bản tương thích giữa `utoipa`, `utoipa-swagger-ui` và `axum` trên crates.io.
 
 ## 9. Kiến trúc phân tầng
+
+> Code chạy được: [lessons/14-architecture](../../lessons/14-architecture/src/lib.rs).
 
 ```
 src/

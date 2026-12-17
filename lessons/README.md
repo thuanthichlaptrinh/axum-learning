@@ -1,6 +1,6 @@
 # Lessons: bài tập nhỏ theo từng bài docs
 
-Mỗi thư mục là một crate chạy được, ứng với một bài trong [docs/axum-docs](../docs/axum-docs/README.md). Đầu mỗi `main.rs` có danh sách lệnh `curl` để thử, cuối file có bài tập.
+Mỗi thư mục là một crate chạy được, ứng với một bài (hoặc một phần của bài) trong [docs/axum-docs](../docs/axum-docs/README.md). Đầu mỗi `main.rs` có danh sách lệnh `curl` để thử, cuối file có bài tập.
 
 | Crate | Docs | Chạy |
 | --- | --- | --- |
@@ -15,8 +15,13 @@ Mỗi thư mục là một crate chạy được, ứng với một bài trong [
 | `08-database` | [08](../docs/axum-docs/08-database-sqlx.md) | `docker compose up -d --wait`, rồi `cargo run -p lesson-08-database` |
 | `09-auth` | [09](../docs/axum-docs/09-auth-jwt.md) | `cargo run -p lesson-09-auth` |
 | `10-testing` | [10](../docs/axum-docs/10-testing.md) | `cargo test -p lesson-10-testing` |
+| `11-websocket-sse` | [11](../docs/axum-docs/11-websocket-sse.md) | `cargo run -p lesson-11-websocket-sse`, mở <http://localhost:3000> ở 2 tab |
+| `12-tower-layer` | [06](../docs/axum-docs/06-middleware.md#tự-viết-middleware-bằng-service--layer-nâng-cao) | `cargo run -p lesson-12-tower-layer` |
+| `13-upload-streaming` | [02](../docs/axum-docs/02-handler-extractor.md), [03](../docs/axum-docs/03-response.md) | `cargo run -p lesson-13-upload-streaming` |
+| `14-architecture` | [12](../docs/axum-docs/12-production.md#9-kiến-trúc-phân-tầng) | `cargo test -p lesson-14-architecture` |
+| `15-background-jobs` | [12](../docs/axum-docs/12-production.md#7-background-job) | `cargo run -p lesson-15-background-jobs` |
 
-Bài 00–04 thuộc giai đoạn 1 (Intern), bài 05–10 thuộc giai đoạn 2 (Junior).
+Bài 00–04 thuộc giai đoạn 1 (Intern), bài 05–10 thuộc giai đoạn 2 (Junior), bài 11–15 thuộc giai đoạn 3 (Mid-level).
 
 Tất cả đều chạy ở cổng 3000, nên mỗi lúc chỉ chạy một bài.
 

@@ -1,5 +1,7 @@
 # 11. WebSocket và Server-Sent Events
 
+> **Code chạy được của bài này:** [lessons/11-websocket-sse](../../lessons/11-websocket-sse/src/main.rs), chạy bằng `cargo run -p lesson-11-websocket-sse`. Bản đầy đủ (auth, lịch sử, nhiều server): [projects/realtime-chat](../../projects/realtime-chat/README.md).
+
 | | WebSocket | SSE |
 | --- | --- | --- |
 | Chiều dữ liệu | Hai chiều | Server → client |
@@ -60,7 +62,8 @@ ws.onopen = () => ws.send("xin chào");
 
 Trình duyệt **không cho gắn header tuỳ ý** khi mở WebSocket. Các cách thường dùng:
 
-- Gửi token qua query: `/ws?token=...`, rồi lấy bằng `Query` trước khi `on_upgrade`.
+- Gửi token qua query: `/ws?token=...`, rồi lấy bằng `Query` trước khi `on_upgrade`. Dễ làm nhất, nhưng URL thường bị ghi vào log của proxy, và token sẽ nằm luôn ở đó.
+- Đổi token lấy **vé dùng một lần**: gọi `POST /tickets` (có header `Authorization` như thường), nhận về vé sống 30 giây, rồi mở `/ws?ticket=...`. Vé có lộ trong log cũng vô dụng. [realtime-chat](../../projects/realtime-chat/src/realtime/store.rs) dùng cách này.
 - Dùng cookie (trình duyệt tự gửi kèm).
 - Gửi token trong message đầu tiên sau khi kết nối.
 
@@ -130,7 +133,18 @@ let app = Router::new()
 
 ### Mở rộng nhiều server
 
-`broadcast` chỉ hoạt động trong một tiến trình. Chạy nhiều instance thì cần **Redis pub/sub**, NATS hoặc Kafka để phát message giữa các server.
+`broadcast` chỉ hoạt động trong một tiến trình. Chạy nhiều instance thì cần **Redis pub/sub**, NATS hoặc Kafka để phát message giữa các server:
+
+```
+client A ── server 1 ──PUBLISH──► Redis ──► server 1 ──► client A
+                                       └──► server 2 ──► client B
+```
+
+Mỗi server giữ một `broadcast` cho các client của nó, và một kết nối `SUBSCRIBE` tới Redis để đổ tin vào `broadcast` đó. Redis pub/sub **không lưu tin**: server nào đang mất kết nối thì lỡ luôn. Vì vậy hãy lưu tin vào database trước rồi mới phát, và cho client tải lại lịch sử sau khi nối lại.
+
+### Phát hiện client đã mất
+
+Rút dây mạng thì không có gói "tạm biệt" nào được gửi, nên server không biết client đã đi. Cách làm: gửi `Message::Ping` đều đặn, trình duyệt tự trả `Pong`. Lâu quá không thấy gì thì đóng kết nối.
 
 ## Server-Sent Events (SSE)
 
@@ -186,6 +200,8 @@ async fn notifications(
 
 - Reverse proxy (Nginx) phải cấu hình cho phép nâng cấp WebSocket (`Upgrade`, `Connection` header) và tắt buffering cho SSE (`proxy_buffering off`).
 - `TimeoutLayer` sẽ cắt kết nối dài. Đừng áp dụng nó cho route WebSocket/SSE.
+- Nginx chờ 60 giây mới bỏ cuộc với một server đã chết. Đặt `proxy_connect_timeout` ngắn (ví dụ `2s`) để client nối lại nhanh sang server khác. Xem [docker/nginx.conf](../../docker/nginx.conf).
+- `with_graceful_shutdown` **không chờ** WebSocket (kết nối đã tách khỏi HTTP), và ngược lại sẽ **chờ mãi** một response SSE không bao giờ kết thúc. Cần tự báo cho cả hai biết server đang tắt, ví dụ bằng `CancellationToken`.
 - `KeepAlive` giúp giữ kết nối SSE không bị proxy đóng vì "im lặng" quá lâu.
 
 ## Bài tập

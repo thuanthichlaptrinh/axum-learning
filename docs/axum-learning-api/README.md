@@ -25,8 +25,14 @@ Mỗi folder ứng với một crate. Phải **chạy server của crate đó tr
 | 08 Database | `docker compose up -d --wait`, rồi `cargo run -p lesson-08-database` |
 | 09 Auth | `cargo run -p lesson-09-auth` |
 | 10 Testing | `cargo run -p lesson-10-testing` |
+| 11 WebSocket SSE | `cargo run -p lesson-11-websocket-sse` |
+| 12 Tower Layer | `cargo run -p lesson-12-tower-layer` |
+| 13 Upload Streaming | `cargo run -p lesson-13-upload-streaming` |
+| 14 Architecture | `cargo run -p lesson-14-architecture` |
+| 15 Background Jobs | `cargo run -p lesson-15-background-jobs` |
 | Todo API | `cargo run -p todo-api` |
 | Blog API | `docker compose up -d --wait`, rồi `cargo run -p blog-api` (cần file `.env`, xem [README](../../projects/blog-api/README.md)) |
+| Realtime Chat | `docker compose up -d --wait`, rồi `cargo run -p realtime-chat` (xem [README](../../projects/realtime-chat/README.md)) |
 
 Mở một request rồi bấm `Ctrl/Cmd + Enter` để gửi. Tab **Tests** cho biết kết quả kiểm tra, tab **Docs** có giải thích (nếu có).
 
@@ -36,7 +42,7 @@ Trong Bruno, chuột phải vào folder → **Run**. Các request chạy theo th
 
 Folder **Todo API** được viết thành một luồng hoàn chỉnh: `Create todo` lưu id vào biến `todoId`, các request sau (get, update, delete) dùng lại biến đó. Vì vậy hãy chạy cả folder, hoặc gửi `Create todo` trước khi gửi các request khác.
 
-Folder **Blog API** và **09 Auth** cũng vậy: request đăng nhập lưu token vào biến (`anToken`, `binhToken`, `token`), các request sau tự dùng lại. Email được sinh mới mỗi lần nên chạy lại nhiều lần vẫn được.
+Folder **Blog API**, **Realtime Chat** và **09 Auth** cũng vậy: request đăng nhập lưu token vào biến (`anToken`, `binhToken`, `chatAnToken`, `token`...), các request sau tự dùng lại. Email và tên đăng nhập được sinh mới mỗi lần nên chạy lại nhiều lần vẫn được.
 
 ## Chạy bằng dòng lệnh (CLI)
 

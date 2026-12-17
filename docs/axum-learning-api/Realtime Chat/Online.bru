@@ -1,0 +1,21 @@
+meta {
+  name: Online
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{baseUrl}}/rooms/{{roomId}}/online
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{chatBinhToken}}
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

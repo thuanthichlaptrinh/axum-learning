@@ -1,0 +1,28 @@
+meta {
+  name: Login Bình
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "{{chatBinh}}",
+    "password": "matkhau123"
+  }
+}
+
+script:post-response {
+  bru.setVar("chatBinhToken", res.getBody().access_token);
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

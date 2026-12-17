@@ -1,0 +1,21 @@
+meta {
+  name: Error - path traversal (404)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/files/..%2fCargo.toml
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+}
+
+docs {
+  Không cho đọc file nằm ngoài thư mục upload.
+}

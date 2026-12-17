@@ -1,0 +1,22 @@
+meta {
+  name: Chat page
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}
+
+docs {
+  Trang chat để thử WebSocket. Hãy mở http://localhost:3000 ở hai tab trình duyệt.
+  Luồng SSE thử bằng: curl -N localhost:3000/clock (response không bao giờ kết thúc nên không hợp với Bruno).
+}

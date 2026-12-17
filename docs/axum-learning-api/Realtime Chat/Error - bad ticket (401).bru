@@ -1,0 +1,25 @@
+meta {
+  name: Error - bad ticket (401)
+  type: http
+  seq: 17
+}
+
+get {
+  url: {{baseUrl}}/notifications?ticket=sai
+  body: none
+  auth: none
+}
+
+params:query {
+  ticket: sai
+}
+
+tests {
+  test("status 401", function () {
+    expect(res.getStatus()).to.equal(401);
+  });
+
+  test("code", function () {
+    expect(res.getBody().error.code).to.equal("UNAUTHORIZED");
+  });
+}

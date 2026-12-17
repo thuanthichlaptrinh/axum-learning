@@ -1,0 +1,31 @@
+meta {
+  name: Send email
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/emails
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "to": "an@example.com"
+  }
+}
+
+script:post-response {
+  bru.setVar("jobId", res.getBody());
+}
+
+tests {
+  test("status 202", function () {
+    expect(res.getStatus()).to.equal(202);
+  });
+}
+
+docs {
+  Trả về 202 ngay, việc gửi (3 giây) chạy phía sau. Lưu id vào biến jobId.
+}

@@ -1,6 +1,6 @@
 # 06. Middleware và Tower
 
-> **Code chạy được của bài này:** [lessons/06-middleware](../../lessons/06-middleware/src/main.rs), chạy bằng `cargo run -p lesson-06-middleware`.
+> **Code chạy được của bài này:** [lessons/06-middleware](../../lessons/06-middleware/src/main.rs), chạy bằng `cargo run -p lesson-06-middleware`. Phần nâng cao (tự viết `Service` + `Layer`, backpressure): [lessons/12-tower-layer](../../lessons/12-tower-layer/src/main.rs).
 
 Middleware là code chạy **trước và/hoặc sau** handler: log, xác thực, CORS, timeout, nén... Axum không có hệ thống middleware riêng mà dùng luôn **Tower**.
 
@@ -258,7 +258,22 @@ where
 Điểm cần hiểu:
 
 - `poll_ready` cho phép service báo "chưa sẵn sàng". Đây là cơ chế **backpressure** của Tower.
-- `Box::pin` tiện nhưng tốn một lần cấp phát. Thư viện chuyên nghiệp thường tự viết `Future` bằng `pin-project`.
+- `Box::pin` tiện nhưng tốn một lần cấp phát. Thư viện chuyên nghiệp thường tự viết `Future` bằng `pin-project`, xem [lesson 12](../../lessons/12-tower-layer/src/main.rs).
+
+### Bẫy: layer có trạng thái bị áp lại nhiều lần
+
+`axum::serve(listener, app)` áp lại các layer cho **mỗi kết nối TCP**. Layer không có trạng thái (log, đo giờ) thì không sao. Layer tự tạo trạng thái trong hàm `layer()` thì hỏng: `ServiceBuilder::concurrency_limit(2)` tạo một bộ đếm mới cho từng kết nối, nên 100 client có 100 bộ đếm và gần như không giới hạn gì.
+
+```rust
+use tower::limit::GlobalConcurrencyLimitLayer;
+
+ServiceBuilder::new()
+    .layer(HandleErrorLayer::new(overloaded))
+    .load_shed()                                  // đầy thì trả lỗi ngay, không xếp hàng
+    .layer(GlobalConcurrencyLimitLayer::new(100)) // một bộ đếm chung cho cả server
+```
+
+Khi tự viết layer, hãy tạo trạng thái **một lần** trong `new()`, cất trong `Arc`, và chỉ `clone()` nó trong `layer()`.
 
 ## Nên chọn cách nào?
 

@@ -1,0 +1,21 @@
+meta {
+  name: Error - not a websocket (400)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/echo
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+}
+
+docs {
+  Request HTTP thường, thiếu header Upgrade, nên WebSocketUpgrade từ chối.
+}

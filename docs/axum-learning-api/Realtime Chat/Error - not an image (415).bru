@@ -1,0 +1,33 @@
+meta {
+  name: Error - not an image (415)
+  type: http
+  seq: 18
+}
+
+post {
+  url: {{baseUrl}}/rooms/{{roomId}}/images
+  body: multipartForm
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{chatBinhToken}}
+}
+
+body:multipart-form {
+  file: @file(README.md)
+}
+
+tests {
+  test("status 415", function () {
+    expect(res.getStatus()).to.equal(415);
+  });
+
+  test("code", function () {
+    expect(res.getBody().error.code).to.equal("UNSUPPORTED_IMAGE");
+  });
+}
+
+docs {
+  Server xem nội dung file chứ không tin tên file.
+}

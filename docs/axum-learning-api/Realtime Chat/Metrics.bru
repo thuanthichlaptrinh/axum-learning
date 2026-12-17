@@ -1,0 +1,21 @@
+meta {
+  name: Metrics
+  type: http
+  seq: 20
+}
+
+get {
+  url: {{baseUrl}}/metrics
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}
+
+docs {
+  Dạng Prometheus. Khi đi qua nginx (cổng 8088) đường dẫn này trả 404.
+}

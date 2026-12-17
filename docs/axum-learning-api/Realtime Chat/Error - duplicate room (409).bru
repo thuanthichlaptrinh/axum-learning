@@ -1,0 +1,31 @@
+meta {
+  name: Error - duplicate room (409)
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/rooms
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{chatAnToken}}
+}
+
+body:json {
+  {
+    "name": "{{roomName}}"
+  }
+}
+
+tests {
+  test("status 409", function () {
+    expect(res.getStatus()).to.equal(409);
+  });
+
+  test("code", function () {
+    expect(res.getBody().error.code).to.equal("CONFLICT");
+  });
+}

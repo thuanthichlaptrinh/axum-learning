@@ -1,0 +1,21 @@
+meta {
+  name: Email status
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/emails/{{jobId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}
+
+docs {
+  Gửi lại vài lần để thấy queued → sending → sent.
+}
