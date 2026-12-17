@@ -29,7 +29,8 @@
   #typing { height: 1.5rem; padding: 0 1rem }
   #composer { display: flex; gap: .5rem; padding: .7rem 1rem; border-top: 1px solid var(--line) } #composer input[name=body] { flex: 1; min-width: 0 }
   #toast { position: fixed; right: 1rem; top: 1rem; max-width: 20rem; background: var(--accent); color: #fff; padding: .7rem 1rem; border-radius: 6px }
-  @media (max-width: 40rem) { #app { grid-template-columns: 1fr; grid-template-rows: auto 1fr } aside { border-right: 0; border-bottom: 1px solid var(--line); max-height: 35dvh } }
+  @media (max-width: 40rem) { #app { grid-template-columns: 1fr; grid-template-rows: auto 1fr } aside { border-right: 0; border-bottom: 1px solid var(--line); max-height: 35dvh }
+    header { flex-wrap: wrap } header h2 { flex-basis: 100% } }
 </style>
 </head>
 <body>
@@ -74,6 +75,8 @@ async function api(method, path, body) {
 }
 const ticket = async () => (await api("POST", "/tickets")).ticket
 function toast(text) { $("toast").textContent = text; $("toast").hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => $("toast").hidden = true, 4000) }
+// Cho việc chạy nền (do server báo, không phải do bấm nút): lỗi thì báo chứ đừng ném ra ngoài
+function quietly(fn) { return () => fn().catch((err) => toast(err.message)) }
 const attempt = (fn) => async (e) => { e?.preventDefault?.(); try { await fn(e) } catch (err) { toast(err.message) } }
 
 // ---------- Đăng nhập ----------
@@ -124,7 +127,7 @@ async function connect() {
   previous?.close()
   // Nối WebSocket TRƯỚC, tải lịch sử SAU, rồi bỏ tin trùng theo id.
   // Làm ngược lại thì tin gửi đúng vào khoảng giữa hai bước sẽ bị mất.
-  socket.onopen = () => { retry = 0; reload().catch((e) => toast(e.message)) }
+  socket.onopen = () => { retry = 0; reload() }
   socket.onmessage = (e) => { if (socket === ws) onEvent(JSON.parse(e.data)) }
   socket.onclose = (e) => {
     if (socket !== ws) return
@@ -144,11 +147,11 @@ function onEvent(ev) {
   else if (ev.type === "resync") reload()
   else if (ev.type === "error") toast(ev.message)
 }
-async function loadOnline() {
+const loadOnline = quietly(async () => {
   if (!room) return
   const users = await api("GET", `/rooms/${room.id}/online`)
   $("online").textContent = `online: ${users.map((u) => u.username).join(", ")}`
-}
+})
 
 // ---------- Tin nhắn ----------
 // Luôn dùng textContent, KHÔNG dùng innerHTML: tin nhắn có thể chứa <script> của người khác
@@ -161,14 +164,14 @@ function render(m) {
   return div
 }
 function addMessage(m) { if (seen.has(m.id)) return; seen.add(m.id); $("list").append(render(m)) }
-async function reload() {
+const reload = quietly(async () => {
   const target = room, page = await api("GET", `/rooms/${target.id}/messages?limit=50`)
   if (room !== target) return
   seen = new Set(); $("list").replaceChildren(); oldest = page.at(-1)?.id
   page.reverse().forEach(addMessage)
   $("list").scrollTop = $("list").scrollHeight
   await loadOnline()
-}
+})
 // Cuộn lên đầu thì tải thêm 50 tin cũ hơn (keyset pagination)
 $("list").onscroll = attempt(async () => {
   const l = $("list")

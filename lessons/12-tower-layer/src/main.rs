@@ -24,7 +24,7 @@ use axum::{
     routing::get,
 };
 use pin_project_lite::pin_project;
-use tower::{Layer, Service, ServiceBuilder};
+use tower::{Layer, Service, ServiceBuilder, limit::GlobalConcurrencyLimitLayer};
 
 // ============================================================
 // Phần 1: middleware viết tay. Gồm 3 mảnh: Layer → Service → Future
@@ -130,7 +130,11 @@ fn app() -> Router {
         // Bên trong báo "chưa sẵn sàng" (poll_ready = Pending) → trả lỗi ngay thay vì chờ
         .load_shed()
         // Tối đa 2 request chạy cùng lúc. Bỏ load_shed() thì request thứ 3 sẽ XẾP HÀNG.
-        .concurrency_limit(2);
+        //
+        // BẪY: đừng dùng .concurrency_limit(2) ở đây. Nó tạo bộ đếm MỚI mỗi lần layer được áp,
+        // mà axum::serve(listener, app) áp lại layer cho MỖI kết nối: 100 client là 100 bộ đếm,
+        // coi như không giới hạn gì. Bản Global giữ một bộ đếm duy nhất trong Arc.
+        .layer(GlobalConcurrencyLimitLayer::new(2));
 
     Router::new()
         .route("/heavy", get(heavy))
@@ -180,5 +184,6 @@ mod tests {
 // BÀI TẬP:
 // 1. Cho ElapsedLayer nhận tên header: ElapsedLayer::new("x-took").
 // 2. Bỏ .load_shed(), chạy lại 5 lệnh curl cùng lúc. Request cuối mất mấy giây?
-// 3. Viết layer RejectLayer chặn request có header x-blocked, trả 403 mà KHÔNG gọi inner.
+// 3. Đổi sang .concurrency_limit(2) rồi chạy cargo test: test nào đỏ, vì sao?
+// 4. Viết layer RejectLayer chặn request có header x-blocked, trả 403 mà KHÔNG gọi inner.
 //    Khó ở chỗ Future có hai khả năng: gợi ý dùng enum, hoặc futures_util::future::Either.

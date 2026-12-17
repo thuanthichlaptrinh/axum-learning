@@ -45,7 +45,7 @@ impl Realtime {
 
         let channel = this.key("events");
         let pubsub = subscribe(&client, &channel).await?;
-        tokio::spawn(relay(client, channel, pubsub, this.hub.clone()));
+        tokio::spawn(relay(client, channel, pubsub, this.clone()));
         Ok(this)
     }
 
@@ -180,7 +180,7 @@ async fn subscribe(client: &redis::Client, channel: &str) -> RedisResult<PubSub>
 }
 
 /// Chạy suốt đời server: nhận tin từ Redis, đưa vào hub. Đứt thì tự nối lại.
-async fn relay(client: redis::Client, channel: String, mut pubsub: PubSub, hub: Hub) {
+async fn relay(client: redis::Client, channel: String, mut pubsub: PubSub, realtime: Realtime) {
     loop {
         let mut messages = pubsub.into_on_message();
         while let Some(msg) = messages.next().await {
@@ -189,7 +189,7 @@ async fn relay(client: redis::Client, channel: String, mut pubsub: PubSub, hub: 
                 .map_err(anyhow::Error::from)
                 .and_then(|json| Ok(serde_json::from_str::<Envelope>(&json)?));
             match envelope {
-                Ok(Envelope { topic, event }) => hub.send(topic, event),
+                Ok(Envelope { topic, event }) => realtime.hub.send(topic, event),
                 // Ví dụ instance bản mới gửi loại sự kiện mà bản cũ chưa biết
                 Err(e) => tracing::warn!(error = %e, "bỏ qua tin không đọc được từ Redis"),
             }
@@ -202,8 +202,13 @@ async fn relay(client: redis::Client, channel: String, mut pubsub: PubSub, hub: 
                 Err(_) => tokio::time::sleep(Duration::from_secs(1)).await,
             }
         };
-        tracing::info!("đã nối lại Redis pub/sub");
+        // Kết nối chạy lệnh chỉ biết mình đã đứt khi có người dùng: lệnh đầu tiên sẽ lỗi rồi
+        // nó mới nối lại. Để ta hứng lỗi đó, thay vì để request tải lại của client dính phải.
+        while realtime.ping().await.is_err() {
+            tokio::time::sleep(Duration::from_millis(200)).await;
+        }
+        tracing::info!("đã nối lại Redis");
         // Pub/sub không lưu tin: những gì gửi trong lúc đứt đã mất, nên nhờ client tải lại
-        hub.send_all(&ServerEvent::Resync);
+        realtime.hub.send_all(&ServerEvent::Resync);
     }
 }
