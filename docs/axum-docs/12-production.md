@@ -284,6 +284,8 @@ Thêm `cargo audit` hoặc `cargo deny check` để quét lỗ hổng bảo mậ
 
 ## 13. Observability nâng cao
 
+> Học kỹ ở [bài 13](13-observability.md).
+
 - **OpenTelemetry** (`opentelemetry`, `tracing-opentelemetry`) để gửi trace sang Jaeger/Tempo.
 - **Metrics** cho Prometheus (`metrics`, `metrics-exporter-prometheus`): số request, latency p50/p95/p99, số lỗi.
 - Truyền `traceparent` giữa các service để theo dõi một request đi qua nhiều service.

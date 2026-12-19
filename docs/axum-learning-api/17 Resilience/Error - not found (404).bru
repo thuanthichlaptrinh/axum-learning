@@ -1,0 +1,21 @@
+meta {
+  name: Error - not found (404)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/price/99
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+}
+
+docs {
+  Lỗi vĩnh viễn nên không thử lại.
+}

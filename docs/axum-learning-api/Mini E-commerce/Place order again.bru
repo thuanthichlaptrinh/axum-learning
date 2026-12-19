@@ -1,0 +1,45 @@
+meta {
+  name: Place order again
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{shopUrl}}/orders
+  body: json
+  auth: bearer
+}
+
+headers {
+  Idempotency-Key: {{orderKey}}
+}
+
+auth:bearer {
+  token: {{shopToken}}
+}
+
+body:json {
+  {
+    "items": [
+      {
+        "product_id": 1,
+        "quantity": 2
+      }
+    ],
+    "card_token": "tok_ok"
+  }
+}
+
+tests {
+  test("status 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("vẫn là đơn cũ", function () {
+    expect(res.getBody().id).to.equal(bru.getVar("orderId"));
+  });
+}
+
+docs {
+  Cùng Idempotency-Key: không tạo đơn mới, không thu tiền lần hai.
+}

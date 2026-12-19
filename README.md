@@ -111,6 +111,8 @@ WebSocket có auth, lưu lịch sử chat, Redis pub/sub, tài liệu OpenAPI.
 
 ## Giai đoạn 4: Senior, production và thiết kế hệ thống (liên tục)
 
+**Học ở đâu trong repo:** docs Axum bài 13 đến 21, [lessons](lessons/README.md) 16 đến 20, rồi [projects/mini-ecommerce](projects/mini-ecommerce/README.md) (chia thành 8 milestone).
+
 ### Observability
 
 - [ ] OpenTelemetry (trace, metric), Prometheus
@@ -166,10 +168,11 @@ Cả repo là một cargo workspace: mỗi bài học và mỗi project là mộ
 ```
 axum-learning/
 ├── Cargo.toml              # workspace + [workspace.dependencies]
-├── docker-compose.yml      # Postgres (cổng 55432), Redis (56379), nginx
+├── docker-compose.yml      # Postgres (55432), Redis (56379), NATS (54222), Jaeger, Prometheus, nginx
 ├── .env.example            # mẫu cấu hình, copy thành .env
-├── .github/workflows/      # CI: fmt, clippy, test
-├── docker/                 # init.sql cho Postgres, nginx.conf cho realtime-chat
+├── deny.toml               # luật kiểm tra thư viện: lỗ hổng, giấy phép, nguồn tải
+├── .github/workflows/      # CI (mỗi lần push) và release (khi đẩy tag v*)
+├── docker/                 # cấu hình cho Postgres, nginx, Prometheus
 ├── docs/
 │   ├── rust-docs/          # lý thuyết Rust cơ bản (giai đoạn 0)
 │   ├── axum-docs/          # tài liệu Axum tiếng Việt
@@ -191,12 +194,17 @@ axum-learning/
 │   ├── 12-tower-layer/
 │   ├── 13-upload-streaming/
 │   ├── 14-architecture/
-│   └── 15-background-jobs/
+│   ├── 15-background-jobs/
+│   ├── 16-observability/
+│   ├── 17-resilience/
+│   ├── 18-grpc/
+│   ├── 19-performance/
+│   └── 20-message-queue/   # cần NATS
 └── projects/
     ├── todo-api/           # Project 1 (giai đoạn 1)
     ├── blog-api/           # Project 2 (giai đoạn 2, cần Postgres)
     ├── realtime-chat/      # Project 3 (giai đoạn 3, cần Postgres và Redis)
-    └── mini-ecommerce/     # Project 4 (sắp làm)
+    └── mini-ecommerce/     # Project 4 (giai đoạn 4, gồm 4 service)
 ```
 
 ### Chạy
@@ -207,14 +215,14 @@ cargo test -p rust-01-ownership     # kiểm tra bài tập Rust cơ bản
 cargo run -p lesson-01-routing      # chạy một bài Axum
 cargo run -p todo-api               # chạy project
 cargo test -p todo-api              # test một crate
-cargo test --workspace              # test tất cả (cần Postgres, Redis và .env)
-cargo test --workspace --exclude blog-api --exclude realtime-chat   # không cần Docker
+cargo test --workspace              # test tất cả (cần Postgres, Redis, NATS và .env)
+cargo test -p lesson-12-tower-layer # phần lớn lesson không cần Docker để chạy test
 ```
 
-Lesson 08 và blog-api cần Postgres, realtime-chat cần cả Postgres và Redis (bật Docker Desktop trước):
+Lesson 08 và blog-api cần Postgres, realtime-chat cần thêm Redis, lesson 20 và mini-ecommerce cần thêm NATS (bật Docker Desktop trước):
 
 ```bash
-docker compose up -d --wait                             # bật Postgres và Redis
+docker compose up -d --wait                             # bật Postgres, Redis và NATS
 cp .env.example .env                                    # chỉ làm một lần
 echo "JWT_SECRET=$(openssl rand -hex 32)" >> .env       # chỉ làm một lần
 docker compose down                                     # tắt, vẫn giữ dữ liệu

@@ -1,0 +1,53 @@
+meta {
+  name: Place order
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{shopUrl}}/orders
+  body: json
+  auth: bearer
+}
+
+headers {
+  Idempotency-Key: {{orderKey}}
+}
+
+auth:bearer {
+  token: {{shopToken}}
+}
+
+body:json {
+  {
+    "items": [
+      {
+        "product_id": 1,
+        "quantity": 2
+      }
+    ],
+    "card_token": "tok_ok"
+  }
+}
+
+script:pre-request {
+  bru.setVar("orderKey", "bruno-" + Date.now());
+}
+
+script:post-response {
+  bru.setVar("orderId", res.getBody().id);
+}
+
+tests {
+  test("status 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("đã trả tiền", function () {
+    expect(res.getBody().status).to.equal("paid");
+  });
+}
+
+docs {
+  Nếu đang bật PAYMENT_FAIL_PERCENT thì có thể nhận 202 và status pending.
+}

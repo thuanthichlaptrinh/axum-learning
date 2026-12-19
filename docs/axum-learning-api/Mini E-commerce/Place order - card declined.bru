@@ -1,0 +1,49 @@
+meta {
+  name: Place order - card declined
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{shopUrl}}/orders
+  body: json
+  auth: bearer
+}
+
+headers {
+  Idempotency-Key: {{declinedKey}}
+}
+
+auth:bearer {
+  token: {{shopToken}}
+}
+
+body:json {
+  {
+    "items": [
+      {
+        "product_id": 1,
+        "quantity": 1
+      }
+    ],
+    "card_token": "tok_declined"
+  }
+}
+
+script:pre-request {
+  bru.setVar("declinedKey", "bruno-" + Date.now());
+}
+
+tests {
+  test("status 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("bị huỷ", function () {
+    expect(res.getBody().status).to.equal("cancelled");
+  });
+}
+
+docs {
+  Hàng được trả lại kho.
+}

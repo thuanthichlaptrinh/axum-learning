@@ -1,0 +1,28 @@
+meta {
+  name: Register
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{shopUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{shopEmail}}",
+    "password": "matkhau123"
+  }
+}
+
+script:pre-request {
+  bru.setVar("shopEmail", "an" + Date.now() + "@example.com");
+}
+
+tests {
+  test("status 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

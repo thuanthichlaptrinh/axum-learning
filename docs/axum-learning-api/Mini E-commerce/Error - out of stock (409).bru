@@ -1,0 +1,45 @@
+meta {
+  name: Error - out of stock (409)
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{shopUrl}}/orders
+  body: json
+  auth: bearer
+}
+
+headers {
+  Idempotency-Key: {{bigKey}}
+}
+
+auth:bearer {
+  token: {{shopToken}}
+}
+
+body:json {
+  {
+    "items": [
+      {
+        "product_id": 3,
+        "quantity": 100
+      }
+    ],
+    "card_token": "tok_ok"
+  }
+}
+
+script:pre-request {
+  bru.setVar("bigKey", "bruno-" + Date.now());
+}
+
+tests {
+  test("status 409", function () {
+    expect(res.getStatus()).to.equal(409);
+  });
+
+  test("code", function () {
+    expect(res.getBody().error.code).to.equal("OUT_OF_STOCK");
+  });
+}

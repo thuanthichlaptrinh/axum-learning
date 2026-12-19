@@ -19,6 +19,15 @@ Bộ tài liệu tự học Axum, viết theo **Axum 0.8**. Các bài đi theo t
 | 10 | [Testing](10-testing.md) | Junior |
 | 11 | [WebSocket và SSE](11-websocket-sse.md) | Mid |
 | 12 | [Production](12-production.md) | Mid → Senior |
+| 13 | [Observability](13-observability.md) | Senior |
+| 14 | [Resilience: timeout, retry, circuit breaker](14-resilience.md) | Senior |
+| 15 | [gRPC và microservice](15-grpc.md) | Senior |
+| 16 | [Message queue và sự kiện](16-message-queue.md) | Senior |
+| 17 | [Hiệu năng](17-performance.md) | Senior |
+| 18 | [Bảo mật](18-security.md) | Senior |
+| 19 | [Kiến trúc: hexagonal, saga, ADR](19-kien-truc.md) | Senior |
+| 20 | [Deploy: Docker, CI/CD, Kubernetes](20-deploy.md) | Senior |
+| 21 | [Đọc source của Axum, Tower và Hyper](21-doc-source.md) | Senior |
 | 99 | [Cheatsheet và lỗi thường gặp](99-cheatsheet.md) | Tra cứu |
 
 ## Phiên bản dùng trong tài liệu

@@ -1,0 +1,41 @@
+meta {
+  name: Error - key reused (422)
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{shopUrl}}/orders
+  body: json
+  auth: bearer
+}
+
+headers {
+  Idempotency-Key: {{orderKey}}
+}
+
+auth:bearer {
+  token: {{shopToken}}
+}
+
+body:json {
+  {
+    "items": [
+      {
+        "product_id": 1,
+        "quantity": 3
+      }
+    ],
+    "card_token": "tok_ok"
+  }
+}
+
+tests {
+  test("status 422", function () {
+    expect(res.getStatus()).to.equal(422);
+  });
+
+  test("code", function () {
+    expect(res.getBody().error.code).to.equal("IDEMPOTENCY_KEY_REUSED");
+  });
+}

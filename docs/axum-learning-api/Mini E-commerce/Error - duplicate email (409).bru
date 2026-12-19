@@ -1,0 +1,28 @@
+meta {
+  name: Error - duplicate email (409)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{shopUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{shopEmail}}",
+    "password": "matkhau123"
+  }
+}
+
+tests {
+  test("status 409", function () {
+    expect(res.getStatus()).to.equal(409);
+  });
+
+  test("code", function () {
+    expect(res.getBody().error.code).to.equal("CONFLICT");
+  });
+}

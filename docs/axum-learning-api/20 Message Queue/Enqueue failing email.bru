@@ -1,0 +1,32 @@
+meta {
+  name: Enqueue failing email
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/emails
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "id": "{{failId}}",
+    "to": "hong@example.com"
+  }
+}
+
+script:pre-request {
+  bru.setVar("failId", "hong-" + Date.now());
+}
+
+tests {
+  test("status 202", function () {
+    expect(res.getStatus()).to.equal(202);
+  });
+}
+
+docs {
+  Luôn lỗi. Sau 3 lần thử (khoảng 3 giây) sẽ nằm ở dead letter.
+}

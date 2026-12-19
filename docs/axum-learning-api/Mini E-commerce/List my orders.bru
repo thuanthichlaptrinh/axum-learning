@@ -1,0 +1,21 @@
+meta {
+  name: List my orders
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{shopUrl}}/orders
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{shopToken}}
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

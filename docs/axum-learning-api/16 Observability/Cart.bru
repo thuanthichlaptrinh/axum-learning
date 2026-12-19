@@ -1,0 +1,21 @@
+meta {
+  name: Cart
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/cart
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}
+
+docs {
+  Khoảng 10% số lần sẽ trả 502 vì /price cố tình lỗi. Gửi vài lần rồi xem Jaeger: http://localhost:16686
+}

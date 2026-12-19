@@ -1,0 +1,28 @@
+meta {
+  name: Enqueue duplicate
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/emails
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "id": "{{emailId}}",
+    "to": "an@example.com"
+  }
+}
+
+tests {
+  test("status 202", function () {
+    expect(res.getStatus()).to.equal(202);
+  });
+}
+
+docs {
+  Cùng id: NATS bỏ qua, xem log server chỉ có một lần gửi.
+}

@@ -1,0 +1,32 @@
+meta {
+  name: Login
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{shopUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{shopEmail}}",
+    "password": "matkhau123"
+  }
+}
+
+script:post-response {
+  bru.setVar("shopToken", res.getBody().access_token);
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}
+
+docs {
+  Token sống 15 phút. Hết hạn thì gửi lại request này.
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Error - timeout (504)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/price/1
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 504", function () {
+    expect(res.getStatus()).to.equal(504);
+  });
+}
+
+docs {
+  Mất khoảng 1,5 giây: 3 lần thử, mỗi lần 0,5 giây. Gửi thêm lần nữa thì cầu dao ngắt và trả 503 ngay.
+}

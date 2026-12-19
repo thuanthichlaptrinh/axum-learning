@@ -1,0 +1,21 @@
+meta {
+  name: Error - metrics are private (404)
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{shopUrl}}/metrics
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+}
+
+docs {
+  Gateway chỉ cho qua các đường dẫn đã liệt kê.
+}

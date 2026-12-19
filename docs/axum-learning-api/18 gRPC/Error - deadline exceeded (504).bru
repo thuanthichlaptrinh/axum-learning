@@ -1,0 +1,21 @@
+meta {
+  name: Error - deadline exceeded (504)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/stock/13
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 504", function () {
+    expect(res.getStatus()).to.equal(504);
+  });
+}
+
+docs {
+  Server gRPC cố tình chậm 5 giây, client chỉ chờ 1 giây.
+}

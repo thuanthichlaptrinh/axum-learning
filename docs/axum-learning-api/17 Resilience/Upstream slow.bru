@@ -1,0 +1,21 @@
+meta {
+  name: Upstream slow
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/upstream/slow
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}
+
+docs {
+  Bên kia bắt đầu treo. Gửi request tiếp theo vài lần.
+}

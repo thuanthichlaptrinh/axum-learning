@@ -1,0 +1,37 @@
+meta {
+  name: Error - missing idempotency key (400)
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{shopUrl}}/orders
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{shopToken}}
+}
+
+body:json {
+  {
+    "items": [
+      {
+        "product_id": 1,
+        "quantity": 1
+      }
+    ],
+    "card_token": "tok_ok"
+  }
+}
+
+tests {
+  test("status 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("code", function () {
+    expect(res.getBody().error.code).to.equal("IDEMPOTENCY_KEY_REQUIRED");
+  });
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Upstream ok
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/upstream/ok
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}
+
+docs {
+  Bên kia khoẻ lại. Nếu cầu dao đã ngắt thì chờ 5 giây.
+}

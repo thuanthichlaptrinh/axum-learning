@@ -1,0 +1,21 @@
+meta {
+  name: Error - no token (401)
+  type: http
+  seq: 14
+}
+
+get {
+  url: {{shopUrl}}/orders
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 401", function () {
+    expect(res.getStatus()).to.equal(401);
+  });
+
+  test("code", function () {
+    expect(res.getBody().error.code).to.equal("UNAUTHORIZED");
+  });
+}

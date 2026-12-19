@@ -1,0 +1,17 @@
+meta {
+  name: Error - invalid argument (400)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/stock/0
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+}
