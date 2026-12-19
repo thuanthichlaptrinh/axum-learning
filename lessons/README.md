@@ -20,8 +20,13 @@ Mỗi thư mục là một crate chạy được, ứng với một bài (hoặc
 | `13-upload-streaming` | [02](../docs/axum-docs/02-handler-extractor.md), [03](../docs/axum-docs/03-response.md) | `cargo run -p lesson-13-upload-streaming` |
 | `14-architecture` | [12](../docs/axum-docs/12-production.md#9-kiến-trúc-phân-tầng) | `cargo test -p lesson-14-architecture` |
 | `15-background-jobs` | [12](../docs/axum-docs/12-production.md#7-background-job) | `cargo run -p lesson-15-background-jobs` |
+| `16-observability` | [13](../docs/axum-docs/13-observability.md) | `docker compose --profile obs up -d`, rồi `cargo run -p lesson-16-observability` |
+| `17-resilience` | [14](../docs/axum-docs/14-resilience.md) | `cargo run -p lesson-17-resilience` |
+| `18-grpc` | [15](../docs/axum-docs/15-grpc.md) | `cargo run -p lesson-18-grpc` |
+| `19-performance` | [17](../docs/axum-docs/17-performance.md) | `cargo run --release -p lesson-19-performance`, `cargo bench -p lesson-19-performance` |
+| `20-message-queue` | [16](../docs/axum-docs/16-message-queue.md) | `docker compose up -d --wait`, rồi `cargo run -p lesson-20-message-queue` |
 
-Bài 00–04 thuộc giai đoạn 1 (Intern), bài 05–10 thuộc giai đoạn 2 (Junior), bài 11–15 thuộc giai đoạn 3 (Mid-level).
+Bài 00–04 thuộc giai đoạn 1 (Intern), bài 05–10 thuộc giai đoạn 2 (Junior), bài 11–15 thuộc giai đoạn 3 (Mid-level), bài 16–20 thuộc giai đoạn 4 (Senior).
 
 Tất cả đều chạy ở cổng 3000, nên mỗi lúc chỉ chạy một bài.
 

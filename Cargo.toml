@@ -25,9 +25,20 @@ members = [
     "lessons/13-upload-streaming",
     "lessons/14-architecture",
     "lessons/15-background-jobs",
+    "lessons/16-observability",
+    "lessons/17-resilience",
+    "lessons/18-grpc",
+    "lessons/19-performance",
+    "lessons/20-message-queue",
     "projects/todo-api",
     "projects/blog-api",
     "projects/realtime-chat",
+    "projects/mini-ecommerce/contracts",
+    "projects/mini-ecommerce/common",
+    "projects/mini-ecommerce/auth",
+    "projects/mini-ecommerce/order",
+    "projects/mini-ecommerce/payment",
+    "projects/mini-ecommerce/notification",
 ]
 
 [workspace.package]
@@ -58,6 +69,34 @@ tokio-stream = { version = "0.1", features = ["sync"] }
 # rt: TaskTracker và CancellationToken. io: ReaderStream và StreamReader
 tokio-util = { version = "0.7", features = ["rt", "io"] }
 uuid = { version = "1", features = ["v4"] }
+sha2 = "0.10"
+fastrand = "2"
+reqwest = { version = "0.13", default-features = false, features = ["json"] }
+# gRPC. protox là trình biên dịch .proto viết bằng Rust, nên không phải cài `protoc`
+tonic = "0.14"
+tonic-prost = "0.14"
+prost = "0.14"
+tonic-prost-build = "0.14"
+protox = "0.10"
+# Message queue
+async-nats = { version = "0.53", default-features = false, features = [
+    "jetstream",
+    "nuid",
+    "ring",
+    "server_2_10",
+    "server_2_11",
+    "server_2_12",
+] }
+# Observability. Bốn crate opentelemetry phải cùng đợt phát hành, nâng cấp thì nâng cả bốn
+opentelemetry = "0.33"
+opentelemetry_sdk = "0.33"
+opentelemetry-otlp = { version = "0.33", default-features = false, features = [
+    "grpc-tonic",
+    "trace",
+] }
+tracing-opentelemetry = "0.34"
+metrics = "0.25"
+metrics-exporter-prometheus = { version = "0.19", default-features = false }
 sqlx = { version = "0.9", default-features = false, features = [
     "runtime-tokio",
     "tls-rustls",
@@ -66,6 +105,10 @@ sqlx = { version = "0.9", default-features = false, features = [
     "migrate",
     "chrono",
 ] }
+
+# Hai thư viện nội bộ của projects/mini-ecommerce
+shop-common = { path = "projects/mini-ecommerce/common" }
+shop-contracts = { path = "projects/mini-ecommerce/contracts" }
 
 # Argon2 cố tình tốn CPU. Ở bản debug (không tối ưu) nó chậm gấp nhiều lần,
 # nên bật tối ưu riêng cho hai crate này để chạy thử và test nhanh hơn.

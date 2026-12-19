@@ -1,0 +1,16 @@
+[package]
+name = "lesson-17-resilience"
+version = "0.1.0"
+edition.workspace = true
+publish = false
+
+[dependencies]
+axum.workspace = true
+fastrand.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }

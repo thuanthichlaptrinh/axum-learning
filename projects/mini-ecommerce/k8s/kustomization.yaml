@@ -1,0 +1,45 @@
+# kubectl kustomize projects/mini-ecommerce/k8s      xem YAML cuối cùng, không cần cluster
+# kubectl apply -k projects/mini-ecommerce/k8s       triển khai (đọc README trước, cần tạo Secret)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: shop
+
+resources:
+  - namespace.yaml
+  - auth.yaml
+  - order.yaml
+  - payment.yaml
+  - notification.yaml
+  - ingress.yaml
+  - network-policy.yaml
+
+configMapGenerator:
+  # Kustomize gắn mã băm vào tên: đổi cấu hình là tên đổi, và Pod tự được thay mới
+  - name: shop-config
+    literals:
+      - LOG_FORMAT=json
+      - NATS_URL=nats://nats:4222
+      - AUTH_URL=http://auth:4001
+      - PAYMENT_URL=http://payment:4003
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4317
+
+# Đổi phiên bản ở MỘT chỗ. Không dùng `latest`: không ai biết đang chạy bản nào, cũng không lùi lại được.
+images:
+  - name: shop-auth
+    newName: ghcr.io/thuanthichlaptrinh/axum-learning/shop-auth
+    newTag: v0.1.0
+  - name: shop-order
+    newName: ghcr.io/thuanthichlaptrinh/axum-learning/shop-order
+    newTag: v0.1.0
+  - name: shop-payment
+    newName: ghcr.io/thuanthichlaptrinh/axum-learning/shop-payment
+    newTag: v0.1.0
+  - name: shop-notification
+    newName: ghcr.io/thuanthichlaptrinh/axum-learning/shop-notification
+    newTag: v0.1.0
+
+patches:
+  # Phần giống nhau của cả 4 Deployment
+  - path: common-deployment.yaml
+    target:
+      kind: Deployment

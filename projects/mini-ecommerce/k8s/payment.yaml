@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: payment }
+  template:
+    metadata:
+      labels: { app: payment }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9003"
+    spec:
+      containers:
+        - name: app
+          image: shop-payment
+          env:
+            - name: PAYMENT_DATABASE_URL
+              valueFrom:
+                secretKeyRef: { name: shop-payment, key: database-url }
+          ports:
+            - { name: api, containerPort: 4003 }
+            - { name: ops, containerPort: 9003 }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment
+spec:
+  # gRPC giữ một kết nối HTTP/2 rất lâu, nên mỗi Pod order chỉ nói chuyện với MỘT Pod payment.
+  # Cần chia tải đều thì dùng service mesh, hoặc client tự cân bằng tải (docs bài 15).
+  selector: { app: payment }
+  ports:
+    - { name: api, port: 4003, targetPort: api }

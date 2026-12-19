@@ -1,6 +1,8 @@
-# docker compose up -d --wait               chạy Postgres và Redis (dùng hằng ngày)
+# docker compose up -d --wait               chạy Postgres, Redis, NATS (dùng hằng ngày)
+# docker compose --profile obs up -d        thêm Jaeger (trace) và Prometheus (metric)
 # docker compose --profile app up --build   chạy cả Blog API trong container
 # docker compose --profile chat up --build  chạy Realtime Chat: 2 instance sau nginx
+# docker compose --profile shop up --build  chạy Mini E-commerce: 4 service, gateway, Jaeger, Prometheus
 # docker compose down                       tắt, giữ dữ liệu
 # docker compose down -v                    tắt và XOÁ dữ liệu
 name: axum-learning
@@ -36,6 +38,40 @@ services:
       interval: 2s
       timeout: 3s
       retries: 20
+
+  nats:
+    image: nats:2.12-alpine
+    # -js: bật JetStream (lưu tin xuống đĩa). -m: cổng theo dõi, dùng cho healthcheck
+    command: ["-js", "-sd", "/data", "-m", "8222"]
+    ports:
+      - "127.0.0.1:54222:4222"
+    volumes:
+      - nats-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8222/healthz?js-enabled-only=true"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  # ---------- Observability ----------
+
+  jaeger:
+    profiles: ["obs", "shop"]
+    image: jaegertracing/jaeger:2.13.0
+    ports:
+      - "127.0.0.1:16686:16686" # giao diện web
+      - "127.0.0.1:54317:4317" # nơi app gửi trace tới (OTLP gRPC)
+
+  prometheus:
+    profiles: ["obs", "shop"]
+    image: prom/prometheus:v3.8.0
+    ports:
+      - "127.0.0.1:59090:9090"
+    volumes:
+      - ./docker/prometheus:/etc/prometheus:ro
+    extra_hosts:
+      # Để container gọi được chương trình chạy bằng `cargo run` trên máy thật
+      - "host.docker.internal:host-gateway"
 
   blog-api:
     profiles: ["app"] # chỉ chạy khi có --profile app
@@ -88,6 +124,67 @@ services:
       - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on: [chat-1, chat-2]
 
+  # ---------- Mini E-commerce ----------
+
+  auth: &shop
+    profiles: ["shop"]
+    image: axum-learning-shop-auth
+    build: &shop-build
+      context: .
+      dockerfile: projects/mini-ecommerce/Dockerfile
+      target: auth
+    environment:
+      AUTH_DATABASE_URL: postgres://app:app@db:5432/shop_auth
+      # Khoá riêng: CHỈ auth được nhận, các service khác không thấy
+      AUTH_SIGNING_SEED: ${AUTH_SIGNING_SEED:-}
+      LOG_FORMAT: json
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+    depends_on:
+      db: { condition: service_healthy }
+
+  order:
+    <<: *shop
+    image: axum-learning-shop-order
+    build: { <<: *shop-build, target: order }
+    environment: &shop-env
+      LOG_FORMAT: json
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+      NATS_URL: nats://nats:4222
+      AUTH_URL: http://auth:4001
+      PAYMENT_URL: http://payment:4003
+      ORDER_DATABASE_URL: postgres://app:app@db:5432/shop_order
+      PAYMENT_DATABASE_URL: postgres://app:app@db:5432/shop_payment
+      NOTIFICATION_DATABASE_URL: postgres://app:app@db:5432/shop_notification
+      # Cho payment lỗi thử:  PAYMENT_FAIL_PERCENT=40 docker compose --profile shop up -d payment
+      PAYMENT_FAIL_PERCENT: ${PAYMENT_FAIL_PERCENT:-0}
+      PAYMENT_LATENCY_MS: ${PAYMENT_LATENCY_MS:-0}
+    depends_on: &shop-deps
+      db: { condition: service_healthy }
+      nats: { condition: service_healthy }
+
+  payment:
+    <<: *shop
+    image: axum-learning-shop-payment
+    build: { <<: *shop-build, target: payment }
+    environment: *shop-env
+
+  notification:
+    <<: *shop
+    image: axum-learning-shop-notification
+    build: { <<: *shop-build, target: notification }
+    environment: *shop-env
+    depends_on: *shop-deps
+
+  shop-gateway:
+    profiles: ["shop"]
+    image: nginx:1.29-alpine
+    ports:
+      - "127.0.0.1:8090:80"
+    volumes:
+      - ./docker/shop-gateway.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on: [auth, order]
+
 volumes:
   db-data:
+  nats-data:
   chat-uploads:

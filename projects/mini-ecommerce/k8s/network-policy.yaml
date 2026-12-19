@@ -1,0 +1,16 @@
+# Chỉ order được gọi payment. Service khác có bị chiếm cũng không tự trừ tiền khách được.
+# (Cần CNI hỗ trợ NetworkPolicy, ví dụ Calico hoặc Cilium)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: payment-only-from-order
+spec:
+  podSelector:
+    matchLabels: { app: payment }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app: order }
+      ports: [{ port: api }]
+    - ports: [{ port: ops }] # kubelet và Prometheus

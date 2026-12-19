@@ -1,0 +1,44 @@
+# Xem tại http://localhost:59090/alerts
+# Báo động theo TRIỆU CHỨNG mà khách cảm nhận được, không theo "CPU cao".
+groups:
+  - name: shop
+    rules:
+      - alert: ServiceDown
+        expr: up{job="shop"} == 0
+        for: 30s
+        annotations:
+          summary: "{{ $labels.instance }} không trả lời"
+
+      - alert: HighErrorRate
+        expr: |
+          sum by (job) (rate(http_request_duration_seconds_count{job="shop",status=~"5.."}[1m]))
+            / sum by (job) (rate(http_request_duration_seconds_count{job="shop"}[1m])) > 0.05
+        for: 1m
+        annotations:
+          summary: "Hơn 5% request bị lỗi 5xx"
+
+      - alert: SlowOrders
+        expr: |
+          histogram_quantile(0.99, sum by (le) (
+            rate(http_request_duration_seconds_bucket{job="shop",route="/orders",method="POST"}[1m])
+          )) > 2
+        for: 1m
+        annotations:
+          summary: "1% đơn hàng chậm nhất phải chờ hơn 2 giây"
+
+      - alert: PaymentCircuitOpen
+        expr: circuit_breaker_open == 1
+        for: 30s
+        annotations:
+          summary: "Order đã ngừng gọi {{ $labels.upstream }}"
+
+      - alert: OutboxStuck
+        expr: outbox_oldest_unpublished_seconds > 60
+        annotations:
+          summary: "Sự kiện không sang được NATS, khách không nhận được thông báo"
+
+      - alert: PendingOrdersPilingUp
+        expr: orders_pending > 100
+        for: 2m
+        annotations:
+          summary: "{{ $value }} đơn chưa rõ kết quả thanh toán"

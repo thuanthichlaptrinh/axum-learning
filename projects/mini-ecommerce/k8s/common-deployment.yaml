@@ -1,0 +1,43 @@
+# Được ghép vào từng Deployment. Tên `app` bên dưới phải trùng với tên container.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: any
+spec:
+  strategy:
+    rollingUpdate:
+      maxUnavailable: 0 # bản mới sẵn sàng rồi mới tắt bản cũ
+      maxSurge: 1
+  template:
+    spec:
+      automountServiceAccountToken: false # app không gọi API của Kubernetes
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: app
+          envFrom:
+            - configMapRef: { name: shop-config }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 50m, memory: 32Mi }
+            # Không đặt giới hạn CPU: vượt giới hạn là bị bóp nghẹt, request chậm đi mà không rõ vì sao
+            limits: { memory: 256Mi }
+          startupProbe: # cho tối đa 60 giây để khởi động và chạy migration
+            httpGet: { path: /health, port: ops }
+            periodSeconds: 2
+            failureThreshold: 30
+          livenessProbe: # sai → khởi động lại
+            httpGet: { path: /health, port: ops }
+          readinessProbe: # sai → ngừng nhận request
+            httpGet: { path: /ready, port: ops }
+            periodSeconds: 5
+          lifecycle:
+            preStop:
+              # Chờ các node khác biết Pod này sắp tắt, rồi mới gửi SIGTERM.
+              # Không có nó thì vài request cuối bị gửi tới một server đã đóng cửa.
+              sleep: { seconds: 5 }

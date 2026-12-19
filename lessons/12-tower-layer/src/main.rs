@@ -145,7 +145,7 @@ fn app() -> Router {
 
 #[tokio::main]
 async fn main() {
-    tracing_subscriber::fmt::init();
+    tracing_subscriber::fmt().with_env_filter("info").init();
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
     tracing::info!("Đang chạy tại http://localhost:3000");
     axum::serve(listener, app()).await.unwrap();

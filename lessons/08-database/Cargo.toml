@@ -2,6 +2,7 @@
 name = "lesson-08-database"
 version = "0.1.0"
 edition.workspace = true
+publish = false
 
 [dependencies]
 anyhow.workspace = true

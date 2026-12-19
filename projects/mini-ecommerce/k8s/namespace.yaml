@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop
+  labels:
+    # Kubernetes từ chối mọi Pod chạy bằng root hay xin quyền đặc biệt trong namespace này
+    pod-security.kubernetes.io/enforce: restricted

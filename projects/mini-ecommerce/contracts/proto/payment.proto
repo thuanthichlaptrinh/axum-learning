@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package shop.payment.v1;
+
+service Payments {
+  // Trừ tiền cho một đơn hàng.
+  // IDEMPOTENT theo order_id: gọi lại bao nhiêu lần cũng chỉ trừ một lần và trả cùng kết quả.
+  rpc Charge(ChargeRequest) returns (ChargeResponse);
+}
+
+message ChargeRequest {
+  string order_id = 1; // UUID
+  int64 amount = 2; // đồng. Tiền luôn là số nguyên, không bao giờ là float
+  string card_token = 3; // mã thay cho số thẻ, do cổng thanh toán cấp
+}
+
+message ChargeResponse {
+  Status status = 1;
+  string decline_reason = 2; // chỉ có khi DECLINED
+
+  enum Status {
+    // proto3 coi giá trị 0 là "không gửi gì", nên dành nó cho "không rõ"
+    STATUS_UNSPECIFIED = 0;
+    STATUS_APPROVED = 1;
+    STATUS_DECLINED = 2;
+  }
+}

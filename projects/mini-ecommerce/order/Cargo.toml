@@ -1,0 +1,34 @@
+[package]
+name = "shop-order"
+version = "0.1.0"
+edition.workspace = true
+publish = false
+
+[dependencies]
+anyhow.workspace = true
+async-nats.workspace = true
+async-trait.workspace = true
+axum.workspace = true
+chrono.workspace = true
+jsonwebtoken.workspace = true
+metrics.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+shop-common.workspace = true
+shop-contracts.workspace = true
+sqlx = { workspace = true, features = ["json", "uuid"] }
+thiserror.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tonic.workspace = true
+tracing.workspace = true
+uuid = { workspace = true, features = ["serde"] }
+
+[dev-dependencies]
+futures-util.workspace = true
+# Test dùng service auth và payment THẬT, để phát hiện hai bên hiểu hợp đồng khác nhau
+shop-auth = { path = "../auth" }
+shop-payment = { path = "../payment" }
+tower.workspace = true

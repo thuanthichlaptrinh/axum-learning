@@ -1,0 +1,24 @@
+// Hợp đồng giữa client và server. Cả hai bên sinh code từ CÙNG file này,
+// nên gọi sai tên field hay sai kiểu là lỗi biên dịch, không phải lỗi lúc chạy.
+syntax = "proto3";
+
+// Có số phiên bản: thay đổi phá vỡ tương thích thì tạo package v2, chạy song song với v1
+package lesson.inventory.v1;
+
+service Inventory {
+  // Hỏi một câu, trả lời một câu
+  rpc GetStock(GetStockRequest) returns (Stock);
+  // Hỏi một câu, trả lời NHIỀU lần (server streaming)
+  rpc WatchStock(GetStockRequest) returns (stream Stock);
+}
+
+message GetStockRequest {
+  // Số 1 là "tên thật" của field khi truyền đi, không phải giá trị mặc định.
+  // Đổi tên field thì được, đổi SỐ thì client cũ đọc sai dữ liệu.
+  int64 product_id = 1;
+}
+
+message Stock {
+  int64 product_id = 1;
+  int32 quantity = 2;
+}

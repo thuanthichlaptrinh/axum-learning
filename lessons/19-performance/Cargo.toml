@@ -1,0 +1,32 @@
+[package]
+name = "lesson-19-performance"
+version = "0.1.0"
+edition.workspace = true
+publish = false
+
+# bench = false: để `cargo bench` chỉ chạy benches/slug.rs, không chạy nhầm bộ test của lib và main
+[lib]
+bench = false
+
+[[bin]]
+name = "lesson-19-performance"
+path = "src/main.rs"
+bench = false
+
+[dependencies]
+axum.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+criterion = { version = "0.8", default-features = false, features = [
+    "cargo_bench_support",
+] }
+
+# harness = false: dùng hàm main của criterion thay cho trình benchmark có sẵn của Rust
+[[bench]]
+name = "slug"
+harness = false
+
+# Cho phép flamegraph hiện tên hàm ở bản release: CARGO_PROFILE_RELEASE_DEBUG=true cargo flamegraph

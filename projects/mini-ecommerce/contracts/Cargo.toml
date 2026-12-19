@@ -1,0 +1,20 @@
+[package]
+name = "shop-contracts"
+version = "0.1.0"
+edition.workspace = true
+publish = false
+
+[dependencies]
+chrono.workspace = true
+prost.workspace = true
+serde.workspace = true
+tonic.workspace = true
+tonic-prost.workspace = true
+uuid = { workspace = true, features = ["serde"] }
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[build-dependencies]
+protox.workspace = true
+tonic-prost-build.workspace = true
