@@ -1,0 +1,36 @@
+# cargo deny check: kiểm tra mọi thư viện trong Cargo.lock
+# Cài: cargo install --locked cargo-deny
+
+[advisories]
+# Thư viện có lỗ hổng đã công bố thì báo lỗi. Bỏ qua cái nào phải ghi lý do ở đây.
+ignore = [
+    # chrono không có lỗ hổng, chỉ là không còn người bảo trì (từ 09/2026). sqlx vẫn hỗ trợ nó.
+    # Việc cần làm: chuyển sang `jiff` hoặc `time`, rồi xoá dòng này.
+    "RUSTSEC-2026-0543",
+]
+
+[licenses]
+# Chỉ các giấy phép cho phép dùng trong sản phẩm đóng. Giấy phép lạ thì phải có người đọc trước.
+allow = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "CDLA-Permissive-2.0",
+    "ISC",
+    "MIT",
+    "Unicode-3.0",
+    "Zlib",
+]
+# Crate trong repo này không phát hành ra ngoài nên không cần khai báo giấy phép
+private = { ignore = true }
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+# Chỉ nhận thư viện từ crates.io, không nhận từ git hay registry lạ
+unknown-registry = "deny"
+unknown-git = "deny"

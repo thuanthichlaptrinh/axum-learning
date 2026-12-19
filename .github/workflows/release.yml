@@ -1,0 +1,29 @@
+# CD: đẩy tag v* lên thì build 4 image của mini-ecommerce và đưa vào GitHub Container Registry.
+#   git tag v0.1.0 && git push origin v0.1.0
+# Sau đó sửa newTag trong projects/mini-ecommerce/k8s/kustomization.yaml rồi `kubectl apply -k`.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  packages: write # đủ để đẩy image, không hơn
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build và đẩy image
+        run: |
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}" # tên image bắt buộc viết thường
+          for service in auth order payment notification; do
+            image="$repo/shop-$service:$GITHUB_REF_NAME"
+            docker build -f projects/mini-ecommerce/Dockerfile --target "$service" -t "$image" .
+            docker push "$image"
+          done

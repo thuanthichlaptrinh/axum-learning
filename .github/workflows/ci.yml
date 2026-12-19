@@ -7,6 +7,7 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
+  CARGO_PROFILE_DEV_DEBUG: 0 # bỏ thông tin debug: build nhanh hơn, đỡ tốn ổ đĩa của runner
 
 jobs:
   check:
@@ -34,12 +35,39 @@ jobs:
     env:
       DATABASE_URL: postgres://app:app@localhost:5432/blog
       REDIS_URL: redis://localhost:6379
+      NATS_URL: nats://localhost:4222
     steps:
       - uses: actions/checkout@v4
+      # `services` ở trên không cho truyền tham số -js, nên phải tự chạy
+      - run: docker run -d -p 4222:4222 nats:2.12-alpine -js
       - uses: dtolnay/rust-toolchain@stable
         with:
-          components: clippy, rustfmt
+          components: clippy, rustfmt, llvm-tools
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
-      - run: cargo test --workspace --locked
+      # Chạy toàn bộ test, đồng thời đo xem bao nhiêu phần trăm code được test đi qua
+      - uses: taiki-e/install-action@cargo-llvm-cov
+      - run: cargo llvm-cov --workspace --locked --summary-only
+
+  # Thư viện có lỗ hổng, giấy phép lạ, nguồn lạ (xem deny.toml)
+  dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+
+  kubernetes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: >
+          kubectl kustomize projects/mini-ecommerce/k8s
+          | docker run --rm -i ghcr.io/yannh/kubeconform:v0.7.0 -strict -summary -
+
+  # Chỉ build thử, không đẩy đi đâu. Bốn service dùng chung một bước build nên build một cái là đủ biết.
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f projects/mini-ecommerce/Dockerfile --target order .
